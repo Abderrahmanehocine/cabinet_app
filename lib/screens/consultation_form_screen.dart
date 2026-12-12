@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'consultation_detail_screen.dart';
@@ -26,6 +27,7 @@ class _ConsultationFormScreenState extends State<ConsultationFormScreen> {
     super.dispose();
   }
 
+  // Logic unchanged.
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
@@ -53,23 +55,59 @@ class _ConsultationFormScreenState extends State<ConsultationFormScreen> {
   Widget build(BuildContext context) {
     final patient = widget.appointment['patient']?['user']?['full_name'];
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouvelle consultation')),
+      backgroundColor: kPaper,
+      appBar: AppBar(
+        backgroundColor: kPaper,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        foregroundColor: kInk,
+        title: const Text('Nouvelle consultation', style: TextStyle(fontWeight: FontWeight.w800)),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Form(
               key: _form,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Patient : $patient', style: Theme.of(context).textTheme.titleMedium),
-                Text('Rendez-vous du ${fmtDate(widget.appointment['appointment_date'] as String?)} à ${hhmm(widget.appointment['start_time'] as String?)}'),
-                const SizedBox(height: 16),
-                textField(_notes, 'Symptômes et observations', maxLines: 5),
-                textField(_diagnosis, 'Diagnostic', validator: requiredRule, maxLines: 3),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(onPressed: _busy ? null : _submit, child: const Text('Enregistrer la consultation')),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(24)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('PATIENT',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kMint, letterSpacing: 1.2)),
+                    const SizedBox(height: 6),
+                    Text('$patient',
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      const Icon(Icons.schedule_rounded, size: 16, color: kMint),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Rendez-vous du ${fmtDate(widget.appointment['appointment_date'] as String?)} à ${hhmm(widget.appointment['start_time'] as String?)}',
+                          style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.8)),
+                        ),
+                      ),
+                    ]),
+                  ]),
+                ),
+                brandSection('Observations'),
+                brandField(_notes, 'Symptômes et observations', maxLines: 5),
+                brandSection('Diagnostic'),
+                brandField(_diagnosis, 'Diagnostic', validator: requiredRule, maxLines: 3),
+                const SizedBox(height: 10),
+                FilledButton(
+                  style: brandButton,
+                  onPressed: _busy ? null : _submit,
+                  child: _busy
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                        )
+                      : const Text('Enregistrer la consultation'),
                 ),
               ]),
             ),

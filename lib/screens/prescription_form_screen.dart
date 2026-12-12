@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -48,6 +49,7 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
     super.dispose();
   }
 
+  // Logic unchanged.
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
@@ -64,51 +66,93 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
     }
   }
 
+  Widget _itemCard(int n) {
+    final it = _items[n];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: kLine),
+      ),
+      child: Column(children: [
+        Row(children: [
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: kMint, shape: BoxShape.circle),
+            child: Text('${n + 1}', style: const TextStyle(fontWeight: FontWeight.w800, color: kInk)),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Text('Médicament', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
+          ),
+          if (_items.length > 1)
+            IconButton(
+              tooltip: 'Retirer',
+              icon: Icon(Icons.delete_outline_rounded, color: Colors.red.shade400),
+              onPressed: () => setState(() => _items.removeAt(n).dispose()),
+            ),
+        ]),
+        const SizedBox(height: 12),
+        brandField(it.name, 'Nom du médicament', icon: Icons.medication_outlined, validator: requiredRule),
+        brandField(it.dosage, 'Dosage (ex. 1 g)', icon: Icons.vaccines_outlined),
+        brandField(it.frequency, 'Fréquence (ex. 3 fois par jour)', icon: Icons.schedule_rounded),
+        brandField(it.duration, 'Durée (ex. 5 jours)', icon: Icons.event_repeat_outlined),
+        brandField(it.quantity, 'Quantité', icon: Icons.tag_rounded),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouvelle prescription')),
+      backgroundColor: kPaper,
+      appBar: AppBar(
+        backgroundColor: kPaper,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        foregroundColor: kInk,
+        title: const Text('Nouvelle prescription', style: TextStyle(fontWeight: FontWeight.w800)),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Form(
               key: _form,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                textField(_instructions, 'Instructions générales (facultatif)', maxLines: 3),
-                for (var n = 0; n < _items.length; n++)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(children: [
-                        Row(children: [
-                          Expanded(child: Text('Médicament ${n + 1}', style: Theme.of(context).textTheme.titleSmall)),
-                          if (_items.length > 1)
-                            IconButton(
-                              tooltip: 'Retirer',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => setState(() => _items.removeAt(n).dispose()),
-                            ),
-                        ]),
-                        textField(_items[n].name, 'Nom du médicament', validator: requiredRule),
-                        textField(_items[n].dosage, 'Dosage (ex. 1 g)'),
-                        textField(_items[n].frequency, 'Fréquence (ex. 3 fois par jour)'),
-                        textField(_items[n].duration, 'Durée (ex. 5 jours)'),
-                        textField(_items[n].quantity, 'Quantité'),
-                      ]),
-                    ),
-                  ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                brandSection('Instructions'),
+                brandField(_instructions, 'Instructions générales (facultatif)', maxLines: 3),
+                brandSection('Médicaments'),
+                for (var n = 0; n < _items.length; n++) _itemCard(n),
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    foregroundColor: kTeal,
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: kTeal, width: 1.2),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
                   onPressed: () => setState(() => _items.add(_ItemControllers())),
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(Icons.add_rounded),
                   label: const Text('Ajouter un médicament'),
                 ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(onPressed: _busy ? null : _submit, child: const Text('Enregistrer la prescription')),
+                const SizedBox(height: 24),
+                FilledButton(
+                  style: brandButton,
+                  onPressed: _busy ? null : _submit,
+                  child: _busy
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                        )
+                      : const Text('Enregistrer la prescription'),
                 ),
               ]),
             ),

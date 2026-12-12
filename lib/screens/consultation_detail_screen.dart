@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'prescription_form_screen.dart';
@@ -17,19 +18,111 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
 
   void _reload() => setState(() => _future = api.get('/consultations/${widget.consultationId}'));
 
+  BoxDecoration get _cardDeco => BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: kLine),
+      );
+
+  Widget _block(IconData icon, String title, String body) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.all(18),
+        decoration: _cardDeco,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(icon, size: 20, color: kTeal),
+            const SizedBox(width: 10),
+            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
+          ]),
+          const SizedBox(height: 10),
+          Text(body, style: TextStyle(fontSize: 15, height: 1.45, color: Colors.grey.shade800)),
+        ]),
+      );
+
+  Widget _prescription(Map<String, dynamic> r) {
+    final items = (r['items'] as List? ?? []);
+    final instructions = (r['instructions'] ?? '').toString();
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(18),
+      decoration: _cardDeco,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: kMint.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(12)),
+            child: const Icon(Icons.medication_rounded, size: 21, color: kInk),
+          ),
+          const SizedBox(width: 12),
+          Text('Du ${fmtDate(r['prescription_date'] as String?)}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
+        ]),
+        if (instructions.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(instructions, style: TextStyle(fontSize: 14, height: 1.4, color: Colors.grey.shade700)),
+        ],
+        const SizedBox(height: 12),
+        const Divider(height: 1, color: kLine),
+        for (final raw in items)
+          Builder(builder: (context) {
+            final it = Map<String, dynamic>.from(raw as Map);
+            final details = [
+              if ((it['dosage'] ?? '').toString().isNotEmpty) '${it['dosage']}',
+              if ((it['frequency'] ?? '').toString().isNotEmpty) '${it['frequency']}',
+              if ((it['duration'] ?? '').toString().isNotEmpty) 'pendant ${it['duration']}',
+            ];
+            return Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 12),
+                  child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: kTeal, shape: BoxShape.circle)),
+                ),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${it['medication_name']}',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                    if (details.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(details.join(' · '), style: TextStyle(fontSize: 13.5, color: Colors.grey.shade600)),
+                      ),
+                  ]),
+                ),
+              ]),
+            );
+          }),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Consultation')),
+      backgroundColor: kPaper,
+      appBar: AppBar(
+        backgroundColor: kPaper,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        foregroundColor: kInk,
+        title: const Text('Consultation', style: TextStyle(fontWeight: FontWeight.w800)),
+      ),
       floatingActionButton: auth.isDoctor
           ? FloatingActionButton.extended(
+              backgroundColor: kTeal,
+              foregroundColor: Colors.white,
+              elevation: 2,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               onPressed: () async {
                 final done = await Navigator.of(context).push<bool>(MaterialPageRoute(
                     builder: (_) => PrescriptionFormScreen(consultationId: widget.consultationId)));
                 if (done == true) _reload();
               },
-              icon: const Icon(Icons.medication),
-              label: const Text('Prescription'),
+              icon: const Icon(Icons.medication_rounded),
+              label: const Text('Prescription', style: TextStyle(fontWeight: FontWeight.w600)),
             )
           : null,
       body: FutureBuilder<dynamic>(
@@ -40,45 +133,62 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
           final c = Map<String, dynamic>.from(snap.data as Map);
           final appt = Map<String, dynamic>.from(c['appointment'] as Map);
           final prescriptions = (c['prescriptions'] as List?) ?? [];
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
-            Text('Patient : ${appt['patient']?['user']?['full_name']}'),
-            Text('Médecin : ${appt['doctor']?['user']?['full_name']}'),
-            Text('Date : ${fmtDate(c['consultation_date'] as String?)}'),
-            const SizedBox(height: 16),
-            Text('Diagnostic', style: Theme.of(context).textTheme.titleMedium),
-            Text('${c['diagnosis']}'),
-            if ((c['notes'] ?? '').toString().isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text('Symptômes et observations', style: Theme.of(context).textTheme.titleMedium),
-              Text('${c['notes']}'),
-            ],
-            const SizedBox(height: 24),
-            Text('Prescriptions', style: Theme.of(context).textTheme.titleMedium),
-            if (prescriptions.isEmpty) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Aucune prescription.')),
-            for (final raw in prescriptions)
-              Card(
-                margin: const EdgeInsets.only(top: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 110), children: [
+                // ---- Header ----
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(28)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Du ${fmtDate((raw as Map)['prescription_date'] as String?)}',
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    if ((raw['instructions'] ?? '').toString().isNotEmpty) Text('${raw['instructions']}'),
-                    const Divider(),
-                    for (final it in (raw['items'] as List? ?? []))
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Text([
-                          '• ${it['medication_name']}',
-                          if ((it['dosage'] ?? '').toString().isNotEmpty) it['dosage'],
-                          if ((it['frequency'] ?? '').toString().isNotEmpty) it['frequency'],
-                          if ((it['duration'] ?? '').toString().isNotEmpty) 'pendant ${it['duration']}',
-                        ].join(' · ')),
+                    const Text('PATIENT',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kMint, letterSpacing: 1.2)),
+                    const SizedBox(height: 6),
+                    Text('${appt['patient']?['user']?['full_name']}',
+                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                    const SizedBox(height: 6),
+                    Text('Médecin : ${appt['doctor']?['user']?['full_name']}',
+                        style: TextStyle(fontSize: 14.5, color: Colors.white.withValues(alpha: 0.75))),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
                       ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.calendar_today_rounded, size: 14, color: kMint),
+                        const SizedBox(width: 8),
+                        Text(fmtDate(c['consultation_date'] as String?),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                      ]),
+                    ),
                   ]),
                 ),
-              ),
-          ]);
+
+                _block(Icons.fact_check_outlined, 'Diagnostic', '${c['diagnosis']}'),
+                if ((c['notes'] ?? '').toString().isNotEmpty)
+                  _block(Icons.notes_rounded, 'Symptômes et observations', '${c['notes']}'),
+
+                // ---- Prescriptions ----
+                Padding(
+                  padding: const EdgeInsets.only(top: 26, left: 4),
+                  child: Text('PRESCRIPTIONS',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kTeal, letterSpacing: 1)),
+                ),
+                if (prescriptions.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 10),
+                    padding: const EdgeInsets.all(18),
+                    decoration: _cardDeco,
+                    child: Text('Aucune prescription.', style: TextStyle(color: Colors.grey.shade600)),
+                  ),
+                for (final raw in prescriptions) _prescription(Map<String, dynamic>.from(raw as Map)),
+              ]),
+            ),
+          );
         },
       ),
     );

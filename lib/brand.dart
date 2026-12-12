@@ -102,3 +102,26 @@ class FabAboveNavBar extends FloatingActionButtonLocation {
   @override
   Offset getOffset(ScaffoldPrelayoutGeometry g) => FloatingActionButtonLocation.endFloat.getOffset(g);
 }
+
+/// Standard text field in the brand style (icon, rounded, white).
+Widget brandField(
+  TextEditingController controller,
+  String label, {
+  IconData? icon,
+  String? Function(String?)? validator,
+  TextInputType? keyboard,
+  int maxLines = 1,
+  bool obscure = false,
+  Widget? suffix,
+}) =>
+    Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: controller,
+        validator: validator,
+        keyboardType: keyboard,
+        obscureText: obscure,
+        maxLines: obscure ? 1 : maxLines,
+        decoration: brandInput(label, icon: icon, suffix: suffix),
+      ),
+    );
