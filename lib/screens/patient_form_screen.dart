@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -18,25 +19,43 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
   late final _email = TextEditingController(text: _u?['email'] as String?);
   late final _phone = TextEditingController(text: _u?['phone'] as String?);
   late final _password = TextEditingController();
-  late final _address = TextEditingController(text: widget.patient?['address'] as String?);
-  late final _blood = TextEditingController(text: widget.patient?['blood_group'] as String?);
+  late final _address = TextEditingController(
+    text: widget.patient?['address'] as String?,
+  );
+  late final _blood = TextEditingController(
+    text: widget.patient?['blood_group'] as String?,
+  );
   DateTime? _birth;
   String? _gender;
   bool _busy = false;
 
-  Map<String, dynamic>? get _u =>
-      widget.patient == null ? null : Map<String, dynamic>.from(widget.patient!['user'] as Map);
+  Map<String, dynamic>? get _u => widget.patient == null
+      ? null
+      : Map<String, dynamic>.from(widget.patient!['user'] as Map);
   bool get _editing => widget.patient != null;
 
   @override
   void initState() {
     super.initState();
     final dob = widget.patient?['date_of_birth'] as String?;
-    if (dob != null && dob.length >= 10) _birth = DateTime.tryParse(dob.substring(0, 10));
+    if (dob != null && dob.length >= 10)
+      _birth = DateTime.tryParse(dob.substring(0, 10));
     final g = widget.patient?['gender'] as String?;
     _gender = (g == 'M' || g == 'F') ? g : null;
   }
 
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _phone.dispose();
+    _password.dispose();
+    _address.dispose();
+    _blood.dispose();
+    super.dispose();
+  }
+
+  // Logic unchanged.
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
@@ -65,56 +84,129 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
     }
   }
 
+  Widget _field(
+    TextEditingController c,
+    String label,
+    IconData icon, {
+    String? Function(String?)? validator,
+    TextInputType? keyboard,
+    bool obscure = false,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: TextFormField(
+      controller: c,
+      validator: validator,
+      keyboardType: keyboard,
+      obscureText: obscure,
+      decoration: brandInput(label, icon: icon),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'Modifier le patient' : 'Nouveau patient')),
+      backgroundColor: kPaper,
+      appBar: AppBar(
+        backgroundColor: kPaper,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        foregroundColor: kInk,
+        title: Text(
+          _editing ? 'Modifier le patient' : 'Nouveau patient',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: Form(
               key: _form,
-              child: Column(children: [
-                textField(_name, 'Nom complet', validator: requiredRule),
-                textField(_email, 'Adresse e-mail', validator: emailRule, keyboard: TextInputType.emailAddress),
-                textField(_phone, 'Téléphone', keyboard: TextInputType.phone),
-                if (!_editing) textField(_password, 'Mot de passe initial', validator: passwordRule, obscure: true),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final d = await pickDate(context,
-                            initial: _birth ?? DateTime(1990), first: DateTime(1900), last: DateTime.now());
-                        if (d != null) setState(() => _birth = d);
-                      },
-                      icon: const Icon(Icons.cake_outlined),
-                      label: Text(_birth == null ? 'Date de naissance' : fmtDate(ymd(_birth!))),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  brandSection('Identité'),
+                  _field(
+                    _name,
+                    'Nom complet',
+                    Icons.person_outline_rounded,
+                    validator: requiredRule,
+                  ),
+                  _field(
+                    _email,
+                    'Adresse e-mail',
+                    Icons.mail_outline_rounded,
+                    validator: emailRule,
+                    keyboard: TextInputType.emailAddress,
+                  ),
+                  _field(
+                    _phone,
+                    'Téléphone',
+                    Icons.phone_outlined,
+                    keyboard: TextInputType.phone,
+                  ),
+                  if (!_editing)
+                    _field(
+                      _password,
+                      'Mot de passe initial',
+                      Icons.lock_outline_rounded,
+                      validator: passwordRule,
+                      obscure: true,
+                    ),
+                  brandSection('Informations médicales'),
+                  pickerTile(
+                    icon: Icons.cake_outlined,
+                    label: 'Date de naissance',
+                    value: _birth == null ? null : fmtDate(ymd(_birth!)),
+                    onTap: () async {
+                      final d = await pickDate(
+                        context,
+                        initial: _birth ?? DateTime(1990),
+                        first: DateTime(1900),
+                        last: DateTime.now(),
+                      );
+                      if (d != null) setState(() => _birth = d);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _gender,
+                      dropdownColor: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      decoration: brandInput('Sexe', icon: Icons.wc_rounded),
+                      items: const [
+                        DropdownMenuItem(value: 'M', child: Text('Masculin')),
+                        DropdownMenuItem(value: 'F', child: Text('Féminin')),
+                      ],
+                      onChanged: (v) => setState(() => _gender = v),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _gender,
-                    decoration: const InputDecoration(labelText: 'Sexe', border: OutlineInputBorder()),
-                    items: const [
-                      DropdownMenuItem(value: 'M', child: Text('Masculin')),
-                      DropdownMenuItem(value: 'F', child: Text('Féminin')),
-                    ],
-                    onChanged: (v) => setState(() => _gender = v),
+                  _field(_address, 'Adresse', Icons.home_outlined),
+                  _field(
+                    _blood,
+                    'Groupe sanguin (ex. O+)',
+                    Icons.bloodtype_outlined,
                   ),
-                ),
-                textField(_address, 'Adresse'),
-                textField(_blood, 'Groupe sanguin (ex. O+)'),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(onPressed: _busy ? null : _submit, child: const Text('Enregistrer')),
-                ),
-              ]),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    style: brandButton,
+                    onPressed: _busy ? null : _submit,
+                    child: _busy
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Enregistrer'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

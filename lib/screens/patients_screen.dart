@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'patient_detail_screen.dart';
@@ -25,61 +26,176 @@ class _PatientsScreenState extends State<PatientsScreen> {
 
   void _reload() => setState(() => _version++);
 
+  Widget _card(Map<String, dynamic> p) {
+    final u = Map<String, dynamic>.from(p['user'] as Map);
+    final active = u['is_active'] != false;
+    final name = '${u['full_name']}';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: kLine),
+        ),
+        child: InkWell(
+          onTap: () async {
+            final changed = await Navigator.of(context).push<bool>(
+              MaterialPageRoute(
+                builder: (_) => PatientDetailScreen(patientId: p['id'] as int),
+              ),
+            );
+            if (changed == true) _reload();
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? kMint.withValues(alpha: 0.35)
+                        : Colors.grey.shade200,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    initialsOf(name),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                      color: active ? kInk : Colors.grey.shade600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: active ? kInk : Colors.grey.shade600,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${u['email']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      if (!active)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade200,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              'Désactivé',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: Colors.grey.shade400),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: c, width: w),
+    );
     return Scaffold(
+      backgroundColor: kPaper,
       floatingActionButton: auth.isAdmin
           ? FloatingActionButton.extended(
+              backgroundColor: kTeal,
+              foregroundColor: Colors.white,
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
               onPressed: () async {
-                final done = await Navigator.of(context)
-                    .push<bool>(MaterialPageRoute(builder: (_) => const PatientFormScreen()));
+                final done = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(builder: (_) => const PatientFormScreen()),
+                );
                 if (done == true) _reload();
               },
-              icon: const Icon(Icons.person_add),
-              label: const Text('Patient'),
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: const Text(
+                'Patient',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             )
           : null,
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: TextField(
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Rechercher (nom, e-mail, téléphone)',
-              border: OutlineInputBorder(),
-              isDense: true,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search_rounded, color: kTeal),
+                hintText: 'Rechercher (nom, e-mail, téléphone)',
+                hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                border: border(kLine),
+                enabledBorder: border(kLine),
+                focusedBorder: border(kTeal, 1.8),
+              ),
+              onSubmitted: (v) => setState(() {
+                _q = v.trim();
+                _version++;
+              }),
             ),
-            onSubmitted: (v) => setState(() {
-              _q = v.trim();
-              _version++;
-            }),
           ),
-        ),
-        Expanded(
-          child: ReloadableList(
-            key: ValueKey('$_q-$_version'),
-            loader: () => api.getList('/patients', query: {if (_q.isNotEmpty) 'q': _q}),
-            emptyText: 'Aucun patient.',
-            itemBuilder: (context, p) {
-              final u = Map<String, dynamic>.from(p['user'] as Map);
-              final active = u['is_active'] != false;
-              return ListTile(
-                leading: CircleAvatar(child: Text('${u['full_name']}'.isEmpty ? '?' : '${u['full_name']}'[0])),
-                title: Text('${u['full_name']}'),
-                subtitle: Text('${u['email']}${active ? '' : '  (désactivé)'}'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  final changed = await Navigator.of(context)
-                      .push<bool>(MaterialPageRoute(builder: (_) => PatientDetailScreen(patientId: p['id'] as int)));
-                  if (changed == true) _reload();
-                },
-              );
-            },
+          Expanded(
+            child: ReloadableList(
+              key: ValueKey('$_q-$_version'),
+              loader: () =>
+                  api.getList('/patients', query: {if (_q.isNotEmpty) 'q': _q}),
+              emptyText: 'Aucun patient.',
+              divided: false,
+              padding: const EdgeInsets.only(top: 4, bottom: 96),
+              itemBuilder: (context, p) => _card(p),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

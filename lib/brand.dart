@@ -8,14 +8,18 @@ const kPaper = Color(0xFFF3F7F6); // page background
 const kLine = Color(0xFFD5E2DF); // borders
 
 InputDecoration brandInput(String label, {IconData? icon, Widget? suffix}) {
-  OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: color, width: width),
       );
   return InputDecoration(
     labelText: label,
     alignLabelWithHint: true,
-    floatingLabelStyle: const TextStyle(color: kTeal, fontWeight: FontWeight.w600),
+    floatingLabelStyle: const TextStyle(
+      color: kTeal,
+      fontWeight: FontWeight.w600,
+    ),
     prefixIcon: icon == null ? null : Icon(icon, size: 21, color: kTeal),
     suffixIcon: suffix,
     filled: true,
@@ -36,3 +40,81 @@ final ButtonStyle brandButton = FilledButton.styleFrom(
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
 );
+
+/// "Karim Benali" -> "KB", "Karim" -> "K", "" -> "?"
+String initialsOf(String name) {
+  final parts = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return '?';
+  final first = parts.first[0];
+  final second = parts.length > 1 ? parts.last[0] : '';
+  return (first + second).toUpperCase();
+}
+
+/// Small uppercase section title used in forms.
+Widget brandSection(String text) => Padding(
+  padding: const EdgeInsets.only(top: 24, bottom: 10),
+  child: Text(
+    text.toUpperCase(),
+    style: const TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w800,
+      color: kTeal,
+      letterSpacing: 1,
+    ),
+  ),
+);
+
+/// Tappable field for dates, times and other pickers.
+Widget pickerTile({
+  required IconData icon,
+  required String label,
+  required String? value,
+  required VoidCallback onTap,
+  String placeholder = 'Choisir',
+}) {
+  final has = value != null;
+  return Material(
+    color: Colors.white,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: has ? kTeal : kLine, width: has ? 1.5 : 1),
+    ),
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: kTeal),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value ?? placeholder,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: has ? kInk : Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
