@@ -69,7 +69,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
               icon: const Icon(Icons.add_rounded),
               label: Text(
                 context.tr('Médecin'),
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             )
           : null,
@@ -177,7 +177,7 @@ class _DoctorCard extends StatelessWidget {
                   ),
                   child: Text(
                     initials,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: kMint,
                       fontSize: 19,
                       fontWeight: FontWeight.w800,

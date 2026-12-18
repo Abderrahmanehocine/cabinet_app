@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../l10n.dart';
@@ -20,12 +20,15 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
   late final _email = TextEditingController(text: _u?['email'] as String?);
   late final _phone = TextEditingController(text: _u?['phone'] as String?);
   final _password = TextEditingController();
-  late final _specialty =
-      TextEditingController(text: widget.doctor?['specialty'] as String?);
+  late final _specialty = TextEditingController(
+    text: widget.doctor?['specialty'] as String?,
+  );
   late final _identifier = TextEditingController(
-      text: widget.doctor?['professional_identifier'] as String?);
-  late final _hours =
-      TextEditingController(text: widget.doctor?['working_hours'] as String?);
+    text: widget.doctor?['professional_identifier'] as String?,
+  );
+  late final _hours = TextEditingController(
+    text: widget.doctor?['working_hours'] as String?,
+  );
   bool _busy = false;
   bool _showPassword = false;
 
@@ -36,7 +39,15 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _phone, _password, _specialty, _identifier, _hours]) {
+    for (final c in [
+      _name,
+      _email,
+      _phone,
+      _password,
+      _specialty,
+      _identifier,
+      _hours,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -171,14 +182,25 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                     _header(),
                     const SizedBox(height: 20),
                     _section(context.tr('Identité'), Icons.person_rounded, [
-                      _field(_name, context.tr('Nom complet'), Icons.badge_outlined,
-                          validator: requiredRule),
-                      _field(_email, context.tr('Adresse e-mail'),
-                          Icons.alternate_email_rounded,
-                          validator: emailRule,
-                          keyboard: TextInputType.emailAddress),
-                      _field(_phone, context.tr('Téléphone'), Icons.phone_outlined,
-                          keyboard: TextInputType.phone),
+                      _field(
+                        _name,
+                        context.tr('Nom complet'),
+                        Icons.badge_outlined,
+                        validator: requiredRule,
+                      ),
+                      _field(
+                        _email,
+                        context.tr('Adresse e-mail'),
+                        Icons.alternate_email_rounded,
+                        validator: emailRule,
+                        keyboard: TextInputType.emailAddress,
+                      ),
+                      _field(
+                        _phone,
+                        context.tr('Téléphone'),
+                        Icons.phone_outlined,
+                        keyboard: TextInputType.phone,
+                      ),
                     ]),
                     if (!_editing)
                       _section(context.tr('Accès'), Icons.lock_rounded, [
@@ -200,17 +222,30 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                           ),
                         ),
                       ]),
-                    _section(context.tr('Profil professionnel'),
-                        Icons.medical_services_rounded, [
-                      _field(_specialty, context.tr('Spécialité'),
+                    _section(
+                      context.tr('Profil professionnel'),
+                      Icons.medical_services_rounded,
+                      [
+                        _field(
+                          _specialty,
+                          context.tr('Spécialité'),
                           Icons.local_hospital_outlined,
-                          validator: requiredRule),
-                      _field(_identifier, context.tr('Identifiant professionnel'),
-                          Icons.verified_outlined),
-                      _field(_hours, context.tr('Horaires de travail'),
+                          validator: requiredRule,
+                        ),
+                        _field(
+                          _identifier,
+                          context.tr('Identifiant professionnel'),
+                          Icons.verified_outlined,
+                        ),
+                        _field(
+                          _hours,
+                          context.tr('Horaires de travail'),
                           Icons.schedule_rounded,
-                          maxLines: 2, action: TextInputAction.done),
-                    ]),
+                          maxLines: 2,
+                          action: TextInputAction.done,
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     FilledButton(
                       style: brandButton,
@@ -229,9 +264,13 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                               children: [
                                 const Icon(Icons.check_rounded, size: 20),
                                 const SizedBox(width: 8),
-                                Text(_editing
-                                    ? context.tr('Enregistrer les modifications')
-                                    : context.tr('Créer le médecin')),
+                                Text(
+                                  _editing
+                                      ? context.tr(
+                                          'Enregistrer les modifications',
+                                        )
+                                      : context.tr('Créer le médecin'),
+                                ),
                               ],
                             ),
                     ),
@@ -266,8 +305,11 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
               color: kMint,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Icon(Icons.medical_services_rounded,
-                size: 28, color: brandText),
+            child: Icon(
+              Icons.medical_services_rounded,
+              size: 28,
+              color: brandText,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -275,7 +317,9 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _editing && name.isNotEmpty ? name : context.tr('Nouveau profil'),
+                  _editing && name.isNotEmpty
+                      ? name
+                      : context.tr('Nouveau profil'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -288,7 +332,9 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                 Text(
                   _editing
                       ? context.tr('Mettez à jour les informations du médecin.')
-                      : context.tr('Renseignez les informations du nouveau médecin.'),
+                      : context.tr(
+                          'Renseignez les informations du nouveau médecin.',
+                        ),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 13,
@@ -302,5 +348,3 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
     );
   }
 }
-
-
