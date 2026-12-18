@@ -1,6 +1,4 @@
 import 'dart:ui' as ui;
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -127,24 +125,9 @@ class _LoginScreenState extends State<LoginScreen>
             padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: _mint,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.add_rounded, size: 28, color: _ink),
-                ),
-                const SizedBox(width: 12),
-                const Text(
-                  'Cabinet Médical',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                
+                
+               
               ],
             ),
           ),
@@ -327,24 +310,7 @@ class _LoginScreenState extends State<LoginScreen>
                         label: const Text('Créer un compte patient'),
                       ),
                     ),
-                    if (kDebugMode) ...[
-                      const SizedBox(height: 20),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: _line),
-                        ),
-                        child: Text(
-                          'Démo : admin@cabinet.test, karim@cabinet.test, amine@cabinet.test\nMot de passe : password123',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ),
-                    ],
+                    
                   ],
                 ),
               ),
