@@ -72,22 +72,26 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   @override
   Widget build(BuildContext context) {
     final bottom =
-        MediaQuery.of(context).viewPadding.bottom + (auth.isAdmin ? 84 : 24);
+        MediaQuery.of(context).viewPadding.bottom + (auth.isAdmin ? 104 : 24);
     return Scaffold(
       backgroundColor: brandPaper,
       floatingActionButton: auth.isAdmin
-          ? FloatingActionButton.extended(
-              onPressed: () => _openForm(),
-              backgroundColor: kTeal,
-              foregroundColor: Colors.white,
-              elevation: 3,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(
-                context.tr('Médecin'),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+          ? Padding(
+              // lifts the button above the glass nav bar (only on this screen)
+              padding: const EdgeInsets.only(bottom: 20),
+              child: FloatingActionButton.extended(
+                onPressed: () => _openForm(),
+                backgroundColor: kTeal,
+                foregroundColor: Colors.white,
+                elevation: 3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(
+                  context.tr('Médecin'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
             )
           : null,
