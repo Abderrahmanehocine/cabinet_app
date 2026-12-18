@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
+
 // Shared look for the redesigned screens (same palette as the login screen).
 const kInk = Color(0xFF0A3F40); // deep teal: titles, dark surfaces
 const kTeal = Color(0xFF0F766E); // primary action
@@ -59,7 +61,7 @@ Widget pickerTile({
   required String label,
   required String? value,
   required VoidCallback onTap,
-  String placeholder = 'Choisir',
+  String? placeholder,
 }) {
   final has = value != null;
   return Material(
@@ -80,7 +82,7 @@ Widget pickerTile({
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
               const SizedBox(height: 2),
-              Text(value ?? placeholder,
+              Text(value ?? trGlobal(placeholder ?? 'Choisir'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -81,7 +82,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
   Widget _eye() => IconButton(
-        tooltip: _hide ? 'Afficher' : 'Masquer',
+        tooltip: context.tr(_hide ? 'Afficher' : 'Masquer'),
         icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: Colors.grey.shade600),
         onPressed: () => setState(() => _hide = !_hide),
       );
@@ -93,7 +94,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 28, 32),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           IconButton(
-            tooltip: 'Retour',
+            tooltip: context.tr('Retour'),
             style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.14)),
             icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
             onPressed: () => Navigator.of(context).maybePop(),
@@ -102,8 +103,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           Padding(
             padding: const EdgeInsets.only(left: 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text(
-                'Créez votre\ncompte patient.',
+              Text(
+                context.tr('Créez votre\ncompte patient.'),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 32,
@@ -114,7 +115,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Quelques informations suffisent pour prendre rendez-vous.',
+                context.tr('Quelques informations suffisent pour prendre rendez-vous.'),
                 style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: 0.75)),
               ),
             ]),
@@ -142,21 +143,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Form(
                 key: _form,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  brandSection('Identité'),
-                  _field(_name, 'Nom complet', Icons.person_outline_rounded, validator: requiredRule),
-                  _field(_email, 'Adresse e-mail', Icons.mail_outline_rounded,
+                  brandSection(context.tr('Identité')),
+                  _field(_name, context.tr('Nom complet'), Icons.person_outline_rounded, validator: requiredRule),
+                  _field(_email, context.tr('Adresse e-mail'), Icons.mail_outline_rounded,
                       validator: emailRule, keyboard: TextInputType.emailAddress),
-                  _field(_phone, 'Téléphone (facultatif)', Icons.phone_outlined, keyboard: TextInputType.phone),
-                  brandSection('Sécurité'),
-                  _field(_password, 'Mot de passe', Icons.lock_outline_rounded,
+                  _field(_phone, context.tr('Téléphone (facultatif)'), Icons.phone_outlined,
+                      keyboard: TextInputType.phone),
+                  brandSection(context.tr('Sécurité')),
+                  _field(_password, context.tr('Mot de passe'), Icons.lock_outline_rounded,
                       validator: passwordRule, obscure: _hide, suffix: _eye()),
-                  _field(_confirm, 'Confirmer le mot de passe', Icons.check_circle_outline_rounded,
-                      validator: (v) => v != _password.text ? 'Les mots de passe diffèrent' : null,
+                  _field(_confirm, context.tr('Confirmer le mot de passe'), Icons.check_circle_outline_rounded,
+                      validator: (v) => v != _password.text ? context.tr('Les mots de passe diffèrent') : null,
                       obscure: _hide),
-                  brandSection('Informations médicales'),
+                  brandSection(context.tr('Informations médicales')),
                   pickerTile(
                     icon: Icons.cake_outlined,
-                    label: 'Date de naissance',
+                    label: context.tr('Date de naissance'),
                     value: _birth == null ? null : fmtDate(ymd(_birth!)),
                     onTap: () async {
                       final d = await pickDate(context,
@@ -169,15 +171,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     initialValue: _gender,
                     dropdownColor: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    decoration: brandInput('Sexe', icon: Icons.wc_rounded),
-                    items: const [
-                      DropdownMenuItem(value: 'M', child: Text('Masculin')),
-                      DropdownMenuItem(value: 'F', child: Text('Féminin')),
+                    decoration: brandInput(context.tr('Sexe'), icon: Icons.wc_rounded),
+                    items: [
+                      DropdownMenuItem(value: 'M', child: Text(context.tr('Masculin'))),
+                      DropdownMenuItem(value: 'F', child: Text(context.tr('Féminin'))),
                     ],
                     onChanged: (v) => setState(() => _gender = v),
                   ),
                   const SizedBox(height: 14),
-                  _field(_blood, 'Groupe sanguin (facultatif, ex. O+)', Icons.bloodtype_outlined,
+                  _field(_blood, context.tr('Groupe sanguin (facultatif, ex. O+)'), Icons.bloodtype_outlined,
                       action: TextInputAction.done),
                   const SizedBox(height: 10),
                   FilledButton(
@@ -189,17 +191,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             width: 22,
                             child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                           )
-                        : const Text('Créer mon compte'),
+                        : Text(context.tr('Créer mon compte')),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text('Déjà un compte ?', style: TextStyle(color: Colors.grey.shade700)),
+                      Text(context.tr('Déjà un compte ?'), style: TextStyle(color: Colors.grey.shade700)),
                       TextButton(
                         onPressed: () => Navigator.of(context).maybePop(),
-                        child: const Text('Se connecter'),
+                        child: Text(context.tr('Se connecter')),
                       ),
                     ],
                   ),

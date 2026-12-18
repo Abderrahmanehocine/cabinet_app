@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -66,7 +67,7 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
     }
   }
 
-  Widget _itemCard(int n) {
+  Widget _itemCard(BuildContext context, int n) {
     final it = _items[n];
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -86,22 +87,25 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
             child: Text('${n + 1}', style: const TextStyle(fontWeight: FontWeight.w800, color: kInk)),
           ),
           const SizedBox(width: 12),
-          const Expanded(
-            child: Text('Médicament', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
+          Expanded(
+            child: Text(context.tr('Médicament'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
           ),
           if (_items.length > 1)
             IconButton(
-              tooltip: 'Retirer',
+              tooltip: context.tr('Retirer'),
               icon: Icon(Icons.delete_outline_rounded, color: Colors.red.shade400),
               onPressed: () => setState(() => _items.removeAt(n).dispose()),
             ),
         ]),
         const SizedBox(height: 12),
-        brandField(it.name, 'Nom du médicament', icon: Icons.medication_outlined, validator: requiredRule),
-        brandField(it.dosage, 'Dosage (ex. 1 g)', icon: Icons.vaccines_outlined),
-        brandField(it.frequency, 'Fréquence (ex. 3 fois par jour)', icon: Icons.schedule_rounded),
-        brandField(it.duration, 'Durée (ex. 5 jours)', icon: Icons.event_repeat_outlined),
-        brandField(it.quantity, 'Quantité', icon: Icons.tag_rounded),
+        brandField(it.name, context.tr('Nom du médicament'),
+            icon: Icons.medication_outlined, validator: requiredRule),
+        brandField(it.dosage, context.tr('Dosage (ex. 1 g)'), icon: Icons.vaccines_outlined),
+        brandField(it.frequency, context.tr('Fréquence (ex. 3 fois par jour)'),
+            icon: Icons.schedule_rounded),
+        brandField(it.duration, context.tr('Durée (ex. 5 jours)'), icon: Icons.event_repeat_outlined),
+        brandField(it.quantity, context.tr('Quantité'), icon: Icons.tag_rounded),
       ]),
     );
   }
@@ -115,7 +119,8 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         foregroundColor: kInk,
-        title: const Text('Nouvelle prescription', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.tr('Nouvelle prescription'),
+            style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
@@ -125,10 +130,10 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
             child: Form(
               key: _form,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                brandSection('Instructions'),
-                brandField(_instructions, 'Instructions générales (facultatif)', maxLines: 3),
-                brandSection('Médicaments'),
-                for (var n = 0; n < _items.length; n++) _itemCard(n),
+                brandSection(context.tr('Instructions')),
+                brandField(_instructions, context.tr('Instructions générales (facultatif)'), maxLines: 3),
+                brandSection(context.tr('Médicaments')),
+                for (var n = 0; n < _items.length; n++) _itemCard(context, n),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
@@ -140,7 +145,7 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
                   ),
                   onPressed: () => setState(() => _items.add(_ItemControllers())),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Ajouter un médicament'),
+                  label: Text(context.tr('Ajouter un médicament')),
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
@@ -152,7 +157,7 @@ class _PrescriptionFormScreenState extends State<PrescriptionFormScreen> {
                           width: 22,
                           child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                         )
-                      : const Text('Enregistrer la prescription'),
+                      : Text(context.tr('Enregistrer la prescription')),
                 ),
               ]),
             ),

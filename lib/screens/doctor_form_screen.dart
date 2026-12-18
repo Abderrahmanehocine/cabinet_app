@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -151,7 +152,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
         foregroundColor: kInk,
         centerTitle: false,
         title: Text(
-          _editing ? 'Modifier le médecin' : 'Nouveau médecin',
+          context.tr(_editing ? 'Modifier le médecin' : 'Nouveau médecin'),
           style: const TextStyle(fontWeight: FontWeight.w800, color: kInk),
         ),
       ),
@@ -169,21 +170,21 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                   children: [
                     _header(),
                     const SizedBox(height: 20),
-                    _section('Identité', Icons.person_rounded, [
-                      _field(_name, 'Nom complet', Icons.badge_outlined,
+                    _section(context.tr('Identité'), Icons.person_rounded, [
+                      _field(_name, context.tr('Nom complet'), Icons.badge_outlined,
                           validator: requiredRule),
-                      _field(_email, 'Adresse e-mail',
+                      _field(_email, context.tr('Adresse e-mail'),
                           Icons.alternate_email_rounded,
                           validator: emailRule,
                           keyboard: TextInputType.emailAddress),
-                      _field(_phone, 'Téléphone', Icons.phone_outlined,
+                      _field(_phone, context.tr('Téléphone'), Icons.phone_outlined,
                           keyboard: TextInputType.phone),
                     ]),
                     if (!_editing)
-                      _section('Accès', Icons.lock_rounded, [
+                      _section(context.tr('Accès'), Icons.lock_rounded, [
                         _field(
                           _password,
-                          'Mot de passe initial',
+                          context.tr('Mot de passe initial'),
                           Icons.key_rounded,
                           validator: passwordRule,
                           obscure: !_showPassword,
@@ -199,14 +200,14 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                           ),
                         ),
                       ]),
-                    _section('Profil professionnel',
+                    _section(context.tr('Profil professionnel'),
                         Icons.medical_services_rounded, [
-                      _field(_specialty, 'Spécialité',
+                      _field(_specialty, context.tr('Spécialité'),
                           Icons.local_hospital_outlined,
                           validator: requiredRule),
-                      _field(_identifier, 'Identifiant professionnel',
+                      _field(_identifier, context.tr('Identifiant professionnel'),
                           Icons.verified_outlined),
-                      _field(_hours, 'Horaires de travail',
+                      _field(_hours, context.tr('Horaires de travail'),
                           Icons.schedule_rounded,
                           maxLines: 2, action: TextInputAction.done),
                     ]),
@@ -229,8 +230,8 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                                 const Icon(Icons.check_rounded, size: 20),
                                 const SizedBox(width: 8),
                                 Text(_editing
-                                    ? 'Enregistrer les modifications'
-                                    : 'Créer le médecin'),
+                                    ? context.tr('Enregistrer les modifications')
+                                    : context.tr('Créer le médecin')),
                               ],
                             ),
                     ),
@@ -274,7 +275,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _editing && name.isNotEmpty ? name : 'Nouveau profil',
+                  _editing && name.isNotEmpty ? name : context.tr('Nouveau profil'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -286,8 +287,8 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                 const SizedBox(height: 4),
                 Text(
                   _editing
-                      ? 'Mettez à jour les informations du médecin.'
-                      : 'Renseignez les informations du nouveau médecin.',
+                      ? context.tr('Mettez à jour les informations du médecin.')
+                      : context.tr('Renseignez les informations du nouveau médecin.'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 13,

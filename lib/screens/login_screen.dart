@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'register_screen.dart';
@@ -149,8 +150,8 @@ class _LoginScreenState extends State<LoginScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Content de vous\nrevoir.',
+                Text(
+                  context.tr('Content de vous\nrevoir.'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 34,
@@ -161,7 +162,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Connectez-vous à votre espace.',
+                  context.tr('Connectez-vous à votre espace.'),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: Colors.white.withValues(alpha: 0.75),
                   ),
@@ -201,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen>
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.username],
                       decoration: _decoration(
-                        'Adresse e-mail',
+                        context.tr('Adresse e-mail'),
                         Icons.mail_outline_rounded,
                       ),
                     ),
@@ -216,10 +217,10 @@ class _LoginScreenState extends State<LoginScreen>
                         if (!_busy) _submit();
                       },
                       decoration: _decoration(
-                        'Mot de passe',
+                        context.tr('Mot de passe'),
                         Icons.lock_outline_rounded,
                         suffix: IconButton(
-                          tooltip: _hidePassword ? 'Afficher' : 'Masquer',
+                          tooltip: context.tr(_hidePassword ? 'Afficher' : 'Masquer'),
                           icon: Icon(
                             _hidePassword
                                 ? Icons.visibility_outlined
@@ -256,12 +257,12 @@ class _LoginScreenState extends State<LoginScreen>
                                   color: Colors.white,
                                 ),
                               )
-                            : const Row(
+                            : Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text('Se connecter'),
-                                  SizedBox(width: 8),
-                                  Icon(Icons.arrow_forward_rounded, size: 20),
+                                  Text(context.tr('Se connecter')),
+                                  const SizedBox(width: 8),
+                                  const Icon(Icons.arrow_forward_rounded, size: 20),
                                 ],
                               ),
                       ),
@@ -273,7 +274,7 @@ class _LoginScreenState extends State<LoginScreen>
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
-                            'Nouveau patient ?',
+                            context.tr('Nouveau patient ?'),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: Colors.grey.shade600,
                             ),
@@ -307,7 +308,7 @@ class _LoginScreenState extends State<LoginScreen>
                           Icons.person_add_alt_1_rounded,
                           size: 20,
                         ),
-                        label: const Text('Créer un compte patient'),
+                        label: Text(context.tr('Créer un compte patient')),
                       ),
                     ),
                     

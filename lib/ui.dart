@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
+import 'l10n.dart';
 
 void snack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -9,7 +10,8 @@ void snack(BuildContext context, String message, {bool error = false}) {
   ));
 }
 
-String errText(Object e) => e is ApiException ? e.message : 'Une erreur inattendue est survenue.';
+String errText(Object e) =>
+    e is ApiException ? trGlobal(e.message) : trGlobal('Une erreur inattendue est survenue.');
 
 /// Exécute une action API ; affiche l'erreur dans un SnackBar et renvoie false en cas d'échec.
 Future<bool> guard(BuildContext context, Future<void> Function() action) async {
@@ -75,7 +77,7 @@ class StatusChip extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 7, height: 7, decoration: BoxDecoration(color: _color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text(statusLabels[status] ?? status,
+        Text(context.tr(statusLabels[status] ?? status),
             style: TextStyle(color: text, fontSize: 12, fontWeight: FontWeight.w700)),
       ]),
     );
@@ -107,10 +109,14 @@ Widget textField(
   );
 }
 
-String? requiredRule(String? v) => (v == null || v.trim().isEmpty) ? 'Champ obligatoire' : null;
+String? requiredRule(String? v) =>
+    (v == null || v.trim().isEmpty) ? trGlobal('Champ obligatoire') : null;
 String? emailRule(String? v) =>
-    (v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())) ? 'Adresse e-mail invalide' : null;
-String? passwordRule(String? v) => (v == null || v.length < 8) ? 'Au moins 8 caractères' : null;
+    (v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()))
+        ? trGlobal('Adresse e-mail invalide')
+        : null;
+String? passwordRule(String? v) =>
+    (v == null || v.length < 8) ? trGlobal('Au moins 8 caractères') : null;
 
 /// Liste chargée depuis l'API avec tirer-pour-actualiser, état vide et erreur.
 /// Pour recharger depuis le parent, changer la `key` du widget.
@@ -163,7 +169,7 @@ class _ReloadableListState extends State<ReloadableList> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(errText(snap.error!), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
-                FilledButton(onPressed: _reload, child: const Text('Réessayer')),
+                FilledButton(onPressed: _reload, child: Text(context.tr('Réessayer'))),
               ]),
             ),
           );
@@ -178,7 +184,7 @@ class _ReloadableListState extends State<ReloadableList> {
                     child: Column(children: [
                       Icon(Icons.inbox_outlined, size: 44, color: Colors.grey.shade400),
                       const SizedBox(height: 12),
-                      Text(widget.emptyText, style: TextStyle(color: Colors.grey.shade600)),
+                      Text(context.tr(widget.emptyText), style: TextStyle(color: Colors.grey.shade600)),
                     ]),
                   ),
                 ])

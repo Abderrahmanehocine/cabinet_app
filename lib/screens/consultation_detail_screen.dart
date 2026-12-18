@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'prescription_form_screen.dart';
@@ -40,7 +41,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
         ]),
       );
 
-  Widget _prescription(Map<String, dynamic> r) {
+  Widget _prescription(BuildContext context, Map<String, dynamic> r) {
     final items = (r['items'] as List? ?? []);
     final instructions = (r['instructions'] ?? '').toString();
     return Container(
@@ -57,7 +58,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
             child: const Icon(Icons.medication_rounded, size: 21, color: kInk),
           ),
           const SizedBox(width: 12),
-          Text('Du ${fmtDate(r['prescription_date'] as String?)}',
+          Text(context.tr('Du {date}', {'date': fmtDate(r['prescription_date'] as String?)}),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
         ]),
         if (instructions.isNotEmpty) ...[
@@ -72,7 +73,8 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
             final details = [
               if ((it['dosage'] ?? '').toString().isNotEmpty) '${it['dosage']}',
               if ((it['frequency'] ?? '').toString().isNotEmpty) '${it['frequency']}',
-              if ((it['duration'] ?? '').toString().isNotEmpty) 'pendant ${it['duration']}',
+              if ((it['duration'] ?? '').toString().isNotEmpty)
+                context.tr('pendant {duration}', {'duration': '${it['duration']}'}),
             ];
             return Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -108,7 +110,8 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         foregroundColor: kInk,
-        title: const Text('Consultation', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.tr('Consultation'),
+            style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       floatingActionButton: auth.isDoctor
           ? FloatingActionButton.extended(
@@ -122,7 +125,8 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
                 if (done == true) _reload();
               },
               icon: const Icon(Icons.medication_rounded),
-              label: const Text('Prescription', style: TextStyle(fontWeight: FontWeight.w600)),
+              label: Text(context.tr('Prescription'),
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
             )
           : null,
       body: FutureBuilder<dynamic>(
@@ -142,13 +146,18 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(28)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('PATIENT',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kMint, letterSpacing: 1.2)),
+                    Text(context.tr('PATIENT'),
+                        style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: kMint,
+                            letterSpacing: 1.2)),
                     const SizedBox(height: 6),
                     Text('${appt['patient']?['user']?['full_name']}',
                         style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
                     const SizedBox(height: 6),
-                    Text('Médecin : ${appt['doctor']?['user']?['full_name']}',
+                    Text(context.tr('Médecin : {name}',
+                            {'name': '${appt['doctor']?['user']?['full_name']}'}),
                         style: TextStyle(fontSize: 14.5, color: Colors.white.withValues(alpha: 0.75))),
                     const SizedBox(height: 16),
                     Container(
@@ -167,14 +176,14 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
                   ]),
                 ),
 
-                _block(Icons.fact_check_outlined, 'Diagnostic', '${c['diagnosis']}'),
+                _block(Icons.fact_check_outlined, context.tr('Diagnostic'), '${c['diagnosis']}'),
                 if ((c['notes'] ?? '').toString().isNotEmpty)
-                  _block(Icons.notes_rounded, 'Symptômes et observations', '${c['notes']}'),
+                  _block(Icons.notes_rounded, context.tr('Symptômes et observations'), '${c['notes']}'),
 
                 // ---- Prescriptions ----
                 Padding(
                   padding: const EdgeInsets.only(top: 26, left: 4),
-                  child: Text('PRESCRIPTIONS',
+                  child: Text(context.tr('PRESCRIPTIONS'),
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kTeal, letterSpacing: 1)),
                 ),
                 if (prescriptions.isEmpty)
@@ -183,9 +192,11 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
                     margin: const EdgeInsets.only(top: 10),
                     padding: const EdgeInsets.all(18),
                     decoration: _cardDeco,
-                    child: Text('Aucune prescription.', style: TextStyle(color: Colors.grey.shade600)),
+                    child: Text(context.tr('Aucune prescription.'),
+                        style: TextStyle(color: Colors.grey.shade600)),
                   ),
-                for (final raw in prescriptions) _prescription(Map<String, dynamic>.from(raw as Map)),
+                for (final raw in prescriptions)
+                  _prescription(context, Map<String, dynamic>.from(raw as Map)),
               ]),
             ),
           );

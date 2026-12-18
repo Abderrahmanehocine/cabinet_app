@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'appointment_form_screen.dart';
@@ -45,7 +46,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
         ),
       );
       if (created == true && mounted) {
-        snack(context, 'Retrouvez-le dans « Rendez-vous ».');
+        snack(context, context.tr('Retrouvez-le dans « Rendez-vous ».'));
       }
     } else if (auth.isAdmin) {
       await _openForm(d);
@@ -66,8 +67,8 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                 borderRadius: BorderRadius.circular(18),
               ),
               icon: const Icon(Icons.add_rounded),
-              label: const Text(
-                'Médecin',
+              label: Text(
+                context.tr('Médecin'),
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             )
@@ -82,8 +83,8 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Nos médecins',
+                      Text(
+                        context.tr('Nos médecins'),
                         style: TextStyle(
                           color: kInk,
                           fontSize: 24,
@@ -93,8 +94,8 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                       const SizedBox(height: 2),
                       Text(
                         auth.isPatient
-                            ? 'Choisissez un médecin pour prendre rendez-vous.'
-                            : 'L\'équipe médicale du cabinet.',
+                            ? context.tr('Choisissez un médecin pour prendre rendez-vous.')
+                            : context.tr('L\'équipe médicale du cabinet.'),
                         style: TextStyle(
                           color: kInk.withValues(alpha: 0.6),
                           fontSize: 13.5,
@@ -110,7 +111,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             child: ReloadableList(
               key: ValueKey(_version),
               loader: () => api.getList('/doctors'),
-              emptyText: 'Aucun médecin.',
+              emptyText: context.tr('Aucun médecin.'),
               divided: false,
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
               itemBuilder: (context, d) => _DoctorCard(

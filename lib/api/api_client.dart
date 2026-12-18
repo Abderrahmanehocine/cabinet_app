@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../l10n.dart';
+
 class ApiException implements Exception {
   ApiException(this.message, {this.status, this.errors = const {}});
 
@@ -54,9 +56,10 @@ class ApiClient {
     try {
       res = await http.Response.fromStream(await _client.send(req).timeout(const Duration(seconds: 20)));
     } on TimeoutException {
-      throw ApiException('Le serveur ne répond pas. Réessayez.');
+      throw ApiException(trGlobal('Le serveur ne répond pas. Réessayez.'));
     } catch (_) {
-      throw ApiException('Impossible de joindre le serveur. Vérifiez la connexion et l\'adresse de l\'API.');
+      throw ApiException(trGlobal(
+          'Impossible de joindre le serveur. Vérifiez la connexion et l\'adresse de l\'API.'));
     }
 
     dynamic data;
@@ -77,11 +80,11 @@ class ApiClient {
   ApiException _toException(int status, dynamic data) {
     final errors = <String, List<String>>{};
     String message = switch (status) {
-      401 => 'Session expirée. Veuillez vous reconnecter.',
-      403 => 'Accès non autorisé.',
-      404 => 'Élément introuvable.',
-      429 => 'Trop de tentatives. Patientez un instant.',
-      _ => 'Erreur du serveur ($status).',
+      401 => trGlobal('Session expirée. Veuillez vous reconnecter.'),
+      403 => trGlobal('Accès non autorisé.'),
+      404 => trGlobal('Élément introuvable.'),
+      429 => trGlobal('Trop de tentatives. Patientez un instant.'),
+      _ => trGlobal('Erreur du serveur ({status}).', {'status': '$status'}),
     };
 
     if (data is Map) {

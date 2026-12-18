@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'consultation_detail_screen.dart';
@@ -61,7 +62,8 @@ class _ConsultationFormScreenState extends State<ConsultationFormScreen> {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         foregroundColor: kInk,
-        title: const Text('Nouvelle consultation', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.tr('Nouvelle consultation'),
+            style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -75,8 +77,12 @@ class _ConsultationFormScreenState extends State<ConsultationFormScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(24)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('PATIENT',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kMint, letterSpacing: 1.2)),
+                    Text(context.tr('PATIENT'),
+                        style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: kMint,
+                            letterSpacing: 1.2)),
                     const SizedBox(height: 6),
                     Text('$patient',
                         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
@@ -86,17 +92,20 @@ class _ConsultationFormScreenState extends State<ConsultationFormScreen> {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Rendez-vous du ${fmtDate(widget.appointment['appointment_date'] as String?)} à ${hhmm(widget.appointment['start_time'] as String?)}',
+                          context.tr('Rendez-vous du {date} à {time}', {
+                            'date': fmtDate(widget.appointment['appointment_date'] as String?),
+                            'time': hhmm(widget.appointment['start_time'] as String?),
+                          }),
                           style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.8)),
                         ),
                       ),
                     ]),
                   ]),
                 ),
-                brandSection('Observations'),
-                brandField(_notes, 'Symptômes et observations', maxLines: 5),
-                brandSection('Diagnostic'),
-                brandField(_diagnosis, 'Diagnostic', validator: requiredRule, maxLines: 3),
+                brandSection(context.tr('Observations')),
+                brandField(_notes, context.tr('Symptômes et observations'), maxLines: 5),
+                brandSection(context.tr('Diagnostic')),
+                brandField(_diagnosis, context.tr('Diagnostic'), validator: requiredRule, maxLines: 3),
                 const SizedBox(height: 10),
                 FilledButton(
                   style: brandButton,
@@ -107,7 +116,7 @@ class _ConsultationFormScreenState extends State<ConsultationFormScreen> {
                           width: 22,
                           child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                         )
-                      : const Text('Enregistrer la consultation'),
+                      : Text(context.tr('Enregistrer la consultation')),
                 ),
               ]),
             ),

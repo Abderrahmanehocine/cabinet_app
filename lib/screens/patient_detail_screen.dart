@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'patient_form_screen.dart';
@@ -36,19 +37,19 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Désactiver ce compte ?'),
-        content: const Text(
-          'Le patient ne pourra plus se connecter. Ses données médicales sont conservées.',
+        title: Text(context.tr('Désactiver ce compte ?')),
+        content: Text(
+          context.tr('Le patient ne pourra plus se connecter. Ses données médicales sont conservées.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
+            child: Text(context.tr('Annuler')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Désactiver'),
+            child: Text(context.tr('Désactiver')),
           ),
         ],
       ),
@@ -105,34 +106,37 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
           foregroundColor: kInk,
-          title: const Text(
-            'Fiche patient',
-            style: TextStyle(fontWeight: FontWeight.w800),
+          title: Text(
+            context.tr('Fiche patient'),
+            style: const TextStyle(fontWeight: FontWeight.w800),
           ),
         ),
         body: FutureBuilder<Map<String, dynamic>>(
           future: _future,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done)
+            if (snap.connectionState != ConnectionState.done) {
               return const Center(child: CircularProgressIndicator());
+            }
             if (snap.hasError) return Center(child: Text(errText(snap.error!)));
             final p = Map<String, dynamic>.from(snap.data!['patient'] as Map);
             final u = Map<String, dynamic>.from(p['user'] as Map);
             final history = snap.data!['history'] as List<dynamic>;
             final g = p['gender'];
-            final gender = g == 'M' ? 'Masculin' : (g == 'F' ? 'Féminin' : g);
+            final gender = g == 'M'
+                ? context.tr('Masculin')
+                : (g == 'F' ? context.tr('Féminin') : g);
             final rows = [
-              _info(Icons.phone_outlined, 'Téléphone', u['phone']),
+              _info(Icons.phone_outlined, context.tr('Téléphone'), u['phone']),
               _info(
                 Icons.cake_outlined,
-                'Date de naissance',
+                context.tr('Date de naissance'),
                 fmtDate(p['date_of_birth'] as String?),
               ),
-              _info(Icons.wc_rounded, 'Sexe', gender),
-              _info(Icons.home_outlined, 'Adresse', p['address']),
+              _info(Icons.wc_rounded, context.tr('Sexe'), gender),
+              _info(Icons.home_outlined, context.tr('Adresse'), p['address']),
               _info(
                 Icons.bloodtype_outlined,
-                'Groupe sanguin',
+                context.tr('Groupe sanguin'),
                 p['blood_group'],
               ),
             ];
@@ -220,7 +224,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                       FilledButton.icon(
                         style: brandButton,
                         icon: const Icon(Icons.edit_rounded, size: 20),
-                        label: const Text('Modifier'),
+                        label: Text(context.tr('Modifier')),
                         onPressed: () async {
                           final done = await Navigator.of(context).push<bool>(
                             MaterialPageRoute(
@@ -249,14 +253,14 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                           ),
                         ),
                         icon: const Icon(Icons.block_rounded, size: 20),
-                        label: const Text('Désactiver'),
+                        label: Text(context.tr('Désactiver')),
                         onPressed: _deactivate,
                       ),
                     ],
 
                     // ---- Doctor: history ----
                     if (auth.isDoctor) ...[
-                      brandSection('Historique des consultations'),
+                      brandSection(context.tr('Historique des consultations')),
                       if (history.isEmpty)
                         Container(
                           padding: const EdgeInsets.all(20),
@@ -266,7 +270,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                             border: Border.all(color: kLine),
                           ),
                           child: Text(
-                            'Aucune consultation.',
+                            context.tr('Aucune consultation.'),
                             style: TextStyle(color: Colors.grey.shade600),
                           ),
                         ),

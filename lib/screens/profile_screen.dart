@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -44,7 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _current.clear();
       _new.clear();
       _confirm.clear();
-      snack(context, 'Mot de passe modifié.');
+      snack(context, context.tr('Mot de passe modifié.'));
     }
   }
 
@@ -57,7 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _eye() => IconButton(
-        tooltip: _hide ? 'Afficher' : 'Masquer',
+        tooltip: context.tr(_hide ? 'Afficher' : 'Masquer'),
         icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: Colors.grey.shade600),
         onPressed: () => setState(() => _hide = !_hide),
       );
@@ -99,10 +100,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: kMint.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(_roles[auth.role] ?? auth.role,
+                  child: Text(context.tr(_roles[auth.role] ?? auth.role),
                       style: const TextStyle(color: kMint, fontWeight: FontWeight.w700, fontSize: 13)),
                 ),
               ]),
+            ),
+            const SizedBox(height: 20),
+            const Card(
+              color: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(24)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: LanguagePicker(),
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -117,11 +130,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Form(
                 key: _form,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Row(children: [
-                    Icon(Icons.lock_outline_rounded, size: 20, color: kTeal),
-                    SizedBox(width: 10),
-                    Text('Modifier le mot de passe',
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kInk)),
+                  Row(children: [
+                    const Icon(Icons.lock_outline_rounded, size: 20, color: kTeal),
+                    const SizedBox(width: 10),
+                    Text(context.tr('Modifier le mot de passe'),
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kInk)),
                   ]),
                   const SizedBox(height: 20),
                   TextFormField(
@@ -129,7 +142,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     obscureText: _hide,
                     validator: requiredRule,
                     textInputAction: TextInputAction.next,
-                    decoration: brandInput('Mot de passe actuel', icon: Icons.key_rounded, suffix: _eye()),
+                    decoration: brandInput(context.tr('Mot de passe actuel'),
+                        icon: Icons.key_rounded, suffix: _eye()),
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
@@ -137,18 +151,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     obscureText: _hide,
                     validator: passwordRule,
                     textInputAction: TextInputAction.next,
-                    decoration: brandInput('Nouveau mot de passe', icon: Icons.lock_outline_rounded),
+                    decoration: brandInput(context.tr('Nouveau mot de passe'),
+                        icon: Icons.lock_outline_rounded),
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _confirm,
                     obscureText: _hide,
-                    validator: (v) => v != _new.text ? 'Les mots de passe diffèrent' : null,
+                    validator: (v) => v != _new.text ? context.tr('Les mots de passe diffèrent') : null,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) {
                       if (!_busy) _changePassword();
                     },
-                    decoration: brandInput('Confirmer', icon: Icons.check_circle_outline_rounded),
+                    decoration: brandInput(context.tr('Confirmer'), icon: Icons.check_circle_outline_rounded),
                   ),
                   const SizedBox(height: 22),
                   FilledButton(
@@ -160,7 +175,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             width: 22,
                             child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                           )
-                        : const Text('Enregistrer'),
+                        : Text(context.tr('Enregistrer')),
                   ),
                 ]),
               ),
@@ -180,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 onPressed: () => auth.logout(),
                 icon: const Icon(Icons.logout_rounded, size: 20),
-                label: const Text('Se déconnecter'),
+                label: Text(context.tr('Se déconnecter')),
               ),
             ),
           ]),

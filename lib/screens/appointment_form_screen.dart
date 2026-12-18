@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -60,8 +61,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       _start = t;
       // Durée par défaut : 30 minutes.
       final minutes = t.hour * 60 + t.minute + 30;
-      if (_end == null && minutes < 24 * 60)
+      if (_end == null && minutes < 24 * 60) {
         _end = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+      }
     });
   }
 
@@ -69,19 +71,22 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     if (_doctorId == null || (auth.isAdmin && _patientId == null)) {
       snack(
         context,
-        'Sélectionnez le médecin${auth.isAdmin ? ' et le patient' : ''}.',
+        context.tr(
+          'Sélectionnez le médecin{patient}.',
+          {'patient': auth.isAdmin ? context.tr(' et le patient') : ''},
+        ),
         error: true,
       );
       return;
     }
     if (_date == null || _start == null || _end == null) {
-      snack(context, 'Choisissez la date et les heures.', error: true);
+      snack(context, context.tr('Choisissez la date et les heures.'), error: true);
       return;
     }
     if (_end!.hour * 60 + _end!.minute <= _start!.hour * 60 + _start!.minute) {
       snack(
         context,
-        'L\'heure de fin doit être après l\'heure de début.',
+        context.tr('L\'heure de fin doit être après l\'heure de début.'),
         error: true,
       );
       return;
@@ -103,7 +108,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     );
     if (!mounted) return;
     if (ok) {
-      snack(context, 'Rendez-vous enregistré (en attente de confirmation).');
+      snack(context, context.tr('Rendez-vous enregistré (en attente de confirmation).'));
       Navigator.of(context).pop(true);
     } else {
       setState(() => _saving = false);
@@ -160,7 +165,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      value ?? 'Choisir',
+                      value ?? trGlobal('Choisir'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -186,9 +191,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         foregroundColor: kInk,
-        title: const Text(
-          'Nouveau rendez-vous',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: Text(
+          context.tr('Nouveau rendez-vous'),
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: _loading
@@ -203,7 +208,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _section('Participants'),
+                      _section(context.tr('Participants')),
                       if (auth.isAdmin)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
@@ -213,7 +218,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                             dropdownColor: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                             decoration: brandInput(
-                              'Patient',
+                              context.tr('Patient'),
                               icon: Icons.person_outline_rounded,
                             ),
                             items: [
@@ -232,7 +237,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                         dropdownColor: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         decoration: brandInput(
-                          'Médecin',
+                          context.tr('Médecin'),
                           icon: Icons.medical_services_outlined,
                         ),
                         items: [
@@ -247,10 +252,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                         ],
                         onChanged: (v) => setState(() => _doctorId = v),
                       ),
-                      _section('Date et heure'),
+                      _section(context.tr('Date et heure')),
                       _tile(
                         icon: Icons.calendar_today_rounded,
-                        label: 'Date',
+                        label: context.tr('Date'),
                         value: _date == null ? null : fmtDate(ymd(_date!)),
                         onTap: () async {
                           final d = await pickDate(context, initial: _date);
@@ -263,7 +268,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                           Expanded(
                             child: _tile(
                               icon: Icons.schedule_rounded,
-                              label: 'Début',
+                              label: context.tr('Début'),
                               value: _start == null ? null : fmtTod(_start!),
                               onTap: _pickStart,
                             ),
@@ -272,7 +277,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                           Expanded(
                             child: _tile(
                               icon: Icons.schedule_rounded,
-                              label: 'Fin',
+                              label: context.tr('Fin'),
                               value: _end == null ? null : fmtTod(_end!),
                               onTap: () async {
                                 final t = await showTimePicker(
@@ -287,11 +292,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                           ),
                         ],
                       ),
-                      _section('Motif'),
+                      _section(context.tr('Motif')),
                       TextFormField(
                         controller: _reason,
                         maxLines: 3,
-                        decoration: brandInput('Motif (facultatif)'),
+                        decoration: brandInput(context.tr('Motif (facultatif)')),
                       ),
                       const SizedBox(height: 28),
                       FilledButton(
@@ -306,7 +311,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text('Enregistrer'),
+                            : Text(context.tr('Enregistrer')),
                       ),
                     ],
                   ),

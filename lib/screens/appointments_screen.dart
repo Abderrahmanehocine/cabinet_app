@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'appointment_form_screen.dart';
@@ -55,11 +56,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               ),
             ),
             const Divider(color: kLine),
-            if (!canConfirm && !canConsult && !canCancel) const ListTile(title: Text('Aucune action disponible.')),
-            if (canConfirm) _action(ctx, Icons.check_rounded, 'Confirmer', 'confirm'),
-            if (canConsult) _action(ctx, Icons.assignment_add, 'Enregistrer la consultation', 'consult'),
+            if (!canConfirm && !canConsult && !canCancel)
+              ListTile(title: Text(ctx.tr('Aucune action disponible.'))),
+            if (canConfirm) _action(ctx, Icons.check_rounded, ctx.tr('Confirmer'), 'confirm'),
+            if (canConsult)
+              _action(ctx, Icons.assignment_add, ctx.tr('Enregistrer la consultation'), 'consult'),
             if (canCancel)
-              _action(ctx, Icons.cancel_outlined, 'Annuler le rendez-vous', 'cancel', color: Colors.red.shade600),
+              _action(ctx, Icons.cancel_outlined, ctx.tr('Annuler le rendez-vous'), 'cancel',
+                  color: Colors.red.shade600),
           ]),
         ),
       ),
@@ -78,13 +82,13 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('Annuler ce rendez-vous ?'),
+          title: Text(ctx.tr('Annuler ce rendez-vous ?')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Non')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Non'))),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Oui, annuler'),
+              child: Text(ctx.tr('Oui, annuler')),
             ),
           ],
         ),
@@ -108,14 +112,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     );
   }
 
-  Widget _dateBlock(Map<String, dynamic> a) {
+  Widget _dateBlock(BuildContext context, Map<String, dynamic> a) {
     final raw = (a['appointment_date'] ?? '').toString();
     var day = '';
     var month = '';
     if (raw.length >= 10) {
       day = raw.substring(8, 10);
       final m = int.tryParse(raw.substring(5, 7)) ?? 0;
-      if (m >= 1 && m <= 12) month = _months[m - 1];
+      if (m >= 1 && m <= 12) month = context.tr(_months[m - 1]);
     }
     return Container(
       width: 58,
@@ -141,7 +145,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(children: [
-              _dateBlock(a),
+              _dateBlock(context, a),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -169,7 +173,13 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const filters = {'': 'Tous', 'pending': 'En attente', 'confirmed': 'Confirmés', 'completed': 'Terminés', 'cancelled': 'Annulés'};
+    final filters = {
+      '': context.tr('Tous'),
+      'pending': context.tr('En attente'),
+      'confirmed': context.tr('Confirmés'),
+      'completed': context.tr('Terminés'),
+      'cancelled': context.tr('Annulés'),
+    };
     return Scaffold(
       backgroundColor: kPaper,
       floatingActionButtonLocation: const FabAboveNavBar(),
@@ -185,7 +195,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 if (created == true) _reload();
               },
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Rendez-vous', style: TextStyle(fontWeight: FontWeight.w600)),
+              label: Text(context.tr('Rendez-vous'),
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
             )
           : null,
       body: Column(children: [
@@ -224,7 +235,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           child: ReloadableList(
             key: ValueKey('$_status-$_version'),
             loader: () => api.getList('/appointments', query: {if (_status.isNotEmpty) 'status': _status}),
-            emptyText: 'Aucun rendez-vous.',
+            emptyText: context.tr('Aucun rendez-vous.'),
             divided: false,
             padding: const EdgeInsets.only(top: 4, bottom: 130),
             itemBuilder: (context, a) => _card(a),

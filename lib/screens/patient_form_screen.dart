@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -38,8 +39,9 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
   void initState() {
     super.initState();
     final dob = widget.patient?['date_of_birth'] as String?;
-    if (dob != null && dob.length >= 10)
+    if (dob != null && dob.length >= 10) {
       _birth = DateTime.tryParse(dob.substring(0, 10));
+    }
     final g = widget.patient?['gender'] as String?;
     _gender = (g == 'M' || g == 'F') ? g : null;
   }
@@ -112,7 +114,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
         scrolledUnderElevation: 0,
         foregroundColor: kInk,
         title: Text(
-          _editing ? 'Modifier le patient' : 'Nouveau patient',
+          context.tr(_editing ? 'Modifier le patient' : 'Nouveau patient'),
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
@@ -126,38 +128,38 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  brandSection('Identité'),
+                  brandSection(context.tr('Identité')),
                   _field(
                     _name,
-                    'Nom complet',
+                    context.tr('Nom complet'),
                     Icons.person_outline_rounded,
                     validator: requiredRule,
                   ),
                   _field(
                     _email,
-                    'Adresse e-mail',
+                    context.tr('Adresse e-mail'),
                     Icons.mail_outline_rounded,
                     validator: emailRule,
                     keyboard: TextInputType.emailAddress,
                   ),
                   _field(
                     _phone,
-                    'Téléphone',
+                    context.tr('Téléphone'),
                     Icons.phone_outlined,
                     keyboard: TextInputType.phone,
                   ),
                   if (!_editing)
                     _field(
                       _password,
-                      'Mot de passe initial',
+                      context.tr('Mot de passe initial'),
                       Icons.lock_outline_rounded,
                       validator: passwordRule,
                       obscure: true,
                     ),
-                  brandSection('Informations médicales'),
+                  brandSection(context.tr('Informations médicales')),
                   pickerTile(
                     icon: Icons.cake_outlined,
-                    label: 'Date de naissance',
+                    label: context.tr('Date de naissance'),
                     value: _birth == null ? null : fmtDate(ymd(_birth!)),
                     onTap: () async {
                       final d = await pickDate(
@@ -176,18 +178,18 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
                       initialValue: _gender,
                       dropdownColor: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      decoration: brandInput('Sexe', icon: Icons.wc_rounded),
-                      items: const [
-                        DropdownMenuItem(value: 'M', child: Text('Masculin')),
-                        DropdownMenuItem(value: 'F', child: Text('Féminin')),
+                      decoration: brandInput(context.tr('Sexe'), icon: Icons.wc_rounded),
+                      items: [
+                        DropdownMenuItem(value: 'M', child: Text(context.tr('Masculin'))),
+                        DropdownMenuItem(value: 'F', child: Text(context.tr('Féminin'))),
                       ],
                       onChanged: (v) => setState(() => _gender = v),
                     ),
                   ),
-                  _field(_address, 'Adresse', Icons.home_outlined),
+                  _field(_address, context.tr('Adresse'), Icons.home_outlined),
                   _field(
                     _blood,
-                    'Groupe sanguin (ex. O+)',
+                    context.tr('Groupe sanguin (ex. O+)'),
                     Icons.bloodtype_outlined,
                   ),
                   const SizedBox(height: 14),
@@ -203,7 +205,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Enregistrer'),
+                        : Text(context.tr('Enregistrer')),
                   ),
                 ],
               ),

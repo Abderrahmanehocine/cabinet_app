@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 
@@ -59,9 +60,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     'août', 'septembre', 'octobre', 'novembre', 'décembre'
   ];
 
-  String get _today {
+  String _today(BuildContext context) {
     final d = DateTime.now();
-    return '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
+    return '${context.tr(_days[d.weekday - 1])} ${d.day} ${context.tr(_months[d.month - 1])}';
   }
 
   Future<void> _reload() async {
@@ -83,7 +84,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: CircularProgressIndicator(color: kTeal),
             );
           }
-          if (snap.hasError) return _error(snap.error!);
+          if (snap.hasError) return _error(context, snap.error!);
 
           final data = Map<String, dynamic>.from(snap.data as Map);
           final entries = data.entries
@@ -105,13 +106,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
-                _Reveal(index: 0, child: _hero(hero)),
+                _Reveal(index: 0, child: _hero(context, hero)),
                 const SizedBox(height: 24),
-                const Padding(
-                  padding: EdgeInsets.only(left: 4, bottom: 12),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 12),
                   child: Text(
-                    'Aperçu du cabinet',
-                    style: TextStyle(
+                    context.tr('Aperçu du cabinet'),
+                    style: const TextStyle(
                       color: kInk,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -136,7 +137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: SizedBox(
                             width: w,
                             child: _StatTile(
-                              label: _labels[rest[i].key]!.$1,
+                              label: context.tr(_labels[rest[i].key]!.$1),
                               icon: _labels[rest[i].key]!.$2,
                               color: _labels[rest[i].key]!.$3,
                               value: '${rest[i].value}',
@@ -154,8 +155,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _hero(MapEntry<String, dynamic>? hero) {
-    final label = hero == null ? '' : _labels[hero.key]!.$1;
+  Widget _hero(BuildContext context, MapEntry<String, dynamic>? hero) {
+    final label = hero == null ? '' : context.tr(_labels[hero.key]!.$1);
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -203,7 +204,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         size: 15, color: kMint),
                     const SizedBox(width: 6),
                     Text(
-                      _today,
+                      _today(context),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12.5,
@@ -215,7 +216,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                'Salut, ${auth.name} 👋',
+                context.tr('Salut, {name} 👋', {'name': auth.name}),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 26,
@@ -268,7 +269,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
-  Widget _error(Object error) {
+  Widget _error(BuildContext context, Object error) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -298,7 +299,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               onPressed: _reload,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Réessayer'),
+              label: Text(context.tr('Réessayer')),
             ),
           ],
         ),

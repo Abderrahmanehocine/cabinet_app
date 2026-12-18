@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'patient_detail_screen.dart';
@@ -76,7 +77,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(10)),
-                        child: Text('Désactivé',
+                        child: Text(context.tr('Désactivé'),
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.grey.shade700)),
                       ),
                     ),
@@ -109,7 +110,8 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 if (done == true) _reload();
               },
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Patient', style: TextStyle(fontWeight: FontWeight.w600)),
+              label: Text(context.tr('Patient'),
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
             )
           : null,
       body: Column(children: [
@@ -120,7 +122,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search_rounded, color: kTeal),
-              hintText: 'Rechercher (nom, e-mail, téléphone)',
+              hintText: context.tr('Rechercher (nom, e-mail, téléphone)'),
               hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
               filled: true,
               fillColor: Colors.white,
@@ -139,7 +141,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
           child: ReloadableList(
             key: ValueKey('$_q-$_version'),
             loader: () => api.getList('/patients', query: {if (_q.isNotEmpty) 'q': _q}),
-            emptyText: 'Aucun patient.',
+            emptyText: context.tr('Aucun patient.'),
             divided: false,
             padding: const EdgeInsets.only(top: 4, bottom: 130),
             itemBuilder: (context, p) => _card(p),

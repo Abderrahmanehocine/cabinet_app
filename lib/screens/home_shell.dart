@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import 'appointments_screen.dart';
 import 'consultations_screen.dart';
@@ -126,7 +127,7 @@ class _HomeShellState extends State<HomeShell> {
         centerTitle: false,
         titleSpacing: 20,
         title: Text(
-          tabs[i].label,
+          context.tr(tabs[i].label),
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: kInk),
         ),
       ),
@@ -157,7 +158,7 @@ class _NavItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: tab.label,
+      label: context.tr(tab.label),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

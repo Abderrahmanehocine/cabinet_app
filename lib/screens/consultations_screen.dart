@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
 import 'consultation_detail_screen.dart';
@@ -59,7 +60,7 @@ class ConsultationsScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(color: kTeal.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-                  child: Text('$count prescr.',
+                  child: Text(context.tr('{count} prescr.', {'count': '$count'}),
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kTeal)),
                 )
               else
@@ -75,7 +76,9 @@ class ConsultationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ReloadableList(
       loader: () => api.getList('/consultations'),
-      emptyText: auth.isPatient ? 'Aucune consultation dans votre historique.' : 'Aucune consultation enregistrée.',
+      emptyText: auth.isPatient
+          ? context.tr('Aucune consultation dans votre historique.')
+          : context.tr('Aucune consultation enregistrée.'),
       divided: false,
       padding: const EdgeInsets.only(top: 8, bottom: 130),
       itemBuilder: _card,
