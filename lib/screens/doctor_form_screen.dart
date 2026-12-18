@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../brand.dart';
 import '../l10n.dart';
 import '../state.dart';
+import '../transitions.dart';
 import '../ui.dart';
 
 /// Création (doctor == null) ou modification d'un médecin par l'administrateur.
@@ -58,6 +59,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     final body = <String, dynamic>{
       'full_name': _name.text.trim(),
@@ -83,6 +85,13 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
     }
   }
 
+  String _initials(String name) {
+    final clean = name
+        .replaceAll(RegExp(r'^(dr\.?|docteur)\s+', caseSensitive: false), '')
+        .trim();
+    return clean.isEmpty ? '' : initialsOf(clean);
+  }
+
   Widget _field(
     TextEditingController c,
     String label,
@@ -93,6 +102,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
     bool obscure = false,
     Widget? suffix,
     TextInputAction action = TextInputAction.next,
+    TextCapitalization caps = TextCapitalization.none,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -103,6 +113,8 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
         obscureText: obscure,
         maxLines: obscure ? 1 : maxLines,
         textInputAction: action,
+        textCapitalization: caps,
+        autocorrect: keyboard != TextInputType.emailAddress,
         style: TextStyle(color: brandText, fontWeight: FontWeight.w500),
         decoration: brandInput(label, icon: icon, suffix: suffix),
       ),
@@ -117,6 +129,13 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
         color: brandSurface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: brandLine),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,6 +187,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -179,102 +199,143 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _header(),
+                    FadeSlideIn(index: 0, child: _header()),
                     const SizedBox(height: 20),
-                    _section(context.tr('Identité'), Icons.person_rounded, [
-                      _field(
-                        _name,
-                        context.tr('Nom complet'),
-                        Icons.badge_outlined,
-                        validator: requiredRule,
-                      ),
-                      _field(
-                        _email,
-                        context.tr('Adresse e-mail'),
-                        Icons.alternate_email_rounded,
-                        validator: emailRule,
-                        keyboard: TextInputType.emailAddress,
-                      ),
-                      _field(
-                        _phone,
-                        context.tr('Téléphone'),
-                        Icons.phone_outlined,
-                        keyboard: TextInputType.phone,
-                      ),
-                    ]),
-                    if (!_editing)
-                      _section(context.tr('Accès'), Icons.lock_rounded, [
-                        _field(
-                          _password,
-                          context.tr('Mot de passe initial'),
-                          Icons.key_rounded,
-                          validator: passwordRule,
-                          obscure: !_showPassword,
-                          suffix: IconButton(
-                            onPressed: () =>
-                                setState(() => _showPassword = !_showPassword),
-                            icon: Icon(
-                              _showPassword
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              color: brandText.withValues(alpha: 0.55),
-                            ),
+                    FadeSlideIn(
+                      index: 1,
+                      child: _section(
+                        context.tr('Identité'),
+                        Icons.person_rounded,
+                        [
+                          _field(
+                            _name,
+                            context.tr('Nom complet'),
+                            Icons.badge_outlined,
+                            validator: requiredRule,
+                            caps: TextCapitalization.words,
                           ),
-                        ),
-                      ]),
-                    _section(
-                      context.tr('Profil professionnel'),
-                      Icons.medical_services_rounded,
-                      [
-                        _field(
-                          _specialty,
-                          context.tr('Spécialité'),
-                          Icons.local_hospital_outlined,
-                          validator: requiredRule,
-                        ),
-                        _field(
-                          _identifier,
-                          context.tr('Identifiant professionnel'),
-                          Icons.verified_outlined,
-                        ),
-                        _field(
-                          _hours,
-                          context.tr('Horaires de travail'),
-                          Icons.schedule_rounded,
-                          maxLines: 2,
-                          action: TextInputAction.done,
-                        ),
-                      ],
+                          _field(
+                            _email,
+                            context.tr('Adresse e-mail'),
+                            Icons.alternate_email_rounded,
+                            validator: emailRule,
+                            keyboard: TextInputType.emailAddress,
+                          ),
+                          _field(
+                            _phone,
+                            context.tr('Téléphone'),
+                            Icons.phone_outlined,
+                            keyboard: TextInputType.phone,
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    FilledButton(
-                      style: brandButton,
-                      onPressed: _busy ? null : _submit,
-                      child: _busy
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.4,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.check_rounded, size: 20),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _editing
-                                      ? context.tr(
-                                          'Enregistrer les modifications',
-                                        )
-                                      : context.tr('Créer le médecin'),
+                    if (!_editing)
+                      FadeSlideIn(
+                        index: 2,
+                        child: _section(
+                          context.tr('Accès'),
+                          Icons.lock_rounded,
+                          [
+                            _field(
+                              _password,
+                              context.tr('Mot de passe initial'),
+                              Icons.key_rounded,
+                              validator: passwordRule,
+                              obscure: !_showPassword,
+                              suffix: IconButton(
+                                onPressed: () => setState(
+                                  () => _showPassword = !_showPassword,
                                 ),
-                              ],
+                                icon: Icon(
+                                  _showPassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: brandText.withValues(alpha: 0.55),
+                                ),
+                              ),
                             ),
+                          ],
+                        ),
+                      ),
+                    FadeSlideIn(
+                      index: 3,
+                      child: _section(
+                        context.tr('Profil professionnel'),
+                        Icons.medical_services_rounded,
+                        [
+                          _field(
+                            _specialty,
+                            context.tr('Spécialité'),
+                            Icons.local_hospital_outlined,
+                            validator: requiredRule,
+                            caps: TextCapitalization.sentences,
+                          ),
+                          _field(
+                            _identifier,
+                            context.tr('Identifiant professionnel'),
+                            Icons.verified_outlined,
+                          ),
+                          _field(
+                            _hours,
+                            context.tr('Horaires de travail'),
+                            Icons.schedule_rounded,
+                            maxLines: 2,
+                            action: TextInputAction.done,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      // Save button always visible, no need to scroll to the end.
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: brandPaper,
+          border: Border(top: BorderSide(color: brandLine)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: FilledButton(
+                  style: brandButton,
+                  onPressed: _busy ? null : _submit,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: _busy
+                        ? const SizedBox(
+                            key: ValueKey('busy'),
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Row(
+                            key: const ValueKey('label'),
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.check_rounded, size: 20),
+                              const SizedBox(width: 8),
+                              Text(
+                                _editing
+                                    ? context.tr('Enregistrer les modifications')
+                                    : context.tr('Créer le médecin'),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -284,67 +345,122 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
     );
   }
 
+  /// Preview card: updates live while typing the name and specialty.
   Widget _header() {
-    final name = _name.text.trim();
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [kInk, kTeal],
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: kMint,
-              borderRadius: BorderRadius.circular(18),
+    return ListenableBuilder(
+      listenable: Listenable.merge([_name, _specialty]),
+      builder: (context, _) {
+        final name = _name.text.trim();
+        final specialty = _specialty.text.trim();
+        final initials = _initials(name);
+        return Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [kInk, kTeal],
             ),
-            child: Icon(
-              Icons.medical_services_rounded,
-              size: 28,
-              color: brandText,
-            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _editing && name.isNotEmpty
-                      ? name
-                      : context.tr('Nouveau profil'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
+          child: Row(
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: kMint,
+                  borderRadius: BorderRadius.circular(19),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _editing
-                      ? context.tr('Mettez à jour les informations du médecin.')
-                      : context.tr(
-                          'Renseignez les informations du nouveau médecin.',
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: initials.isEmpty
+                      ? const Icon(
+                          Icons.medical_services_rounded,
+                          key: ValueKey('icon'),
+                          size: 28,
+                          color: kInk,
+                        )
+                      : Text(
+                          initials,
+                          key: ValueKey(initials),
+                          style: const TextStyle(
+                            color: kInk,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    fontSize: 13,
-                  ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name.isNotEmpty ? name : context.tr('Nouveau profil'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    if (specialty.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.18),
+                          ),
+                        ),
+                        child: Text(
+                          specialty,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      )
+                    else
+                      Text(
+                        _editing
+                            ? context.tr(
+                                'Mettez à jour les informations du médecin.',
+                              )
+                            : context.tr(
+                                'Renseignez les informations du nouveau médecin.',
+                              ),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
