@@ -4,14 +4,17 @@ import 'api/api_client.dart';
 import 'l10n.dart';
 
 void snack(BuildContext context, String message, {bool error = false}) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(message),
-    backgroundColor: error ? Theme.of(context).colorScheme.error : null,
-  ));
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      backgroundColor: error ? Theme.of(context).colorScheme.error : null,
+    ),
+  );
 }
 
-String errText(Object e) =>
-    e is ApiException ? trGlobal(e.message) : trGlobal('Une erreur inattendue est survenue.');
+String errText(Object e) => e is ApiException
+    ? trGlobal(e.message)
+    : trGlobal('Une erreur inattendue est survenue.');
 
 /// Exécute une action API ; affiche l'erreur dans un SnackBar et renvoie false en cas d'échec.
 Future<bool> guard(BuildContext context, Future<void> Function() action) async {
@@ -35,7 +38,12 @@ String fmtDate(String? d) {
   return '${p[2]}/${p[1]}/${p[0]}';
 }
 
-Future<DateTime?> pickDate(BuildContext context, {DateTime? initial, DateTime? first, DateTime? last}) {
+Future<DateTime?> pickDate(
+  BuildContext context, {
+  DateTime? initial,
+  DateTime? first,
+  DateTime? last,
+}) {
   final now = DateTime.now();
   return showDatePicker(
     context: context,
@@ -57,12 +65,12 @@ class StatusChip extends StatelessWidget {
   final String status;
 
   Color get _color => switch (status) {
-        'pending' => Colors.orange,
-        'confirmed' => Colors.green,
-        'cancelled' => Colors.grey,
-        'completed' => Colors.blue,
-        _ => Colors.grey,
-      };
+    'pending' => Colors.orange,
+    'confirmed' => Colors.green,
+    'cancelled' => Colors.grey,
+    'completed' => Colors.blue,
+    _ => Colors.grey,
+  };
 
   // UI change: small colored dot + label inside a pill.
   @override
@@ -74,18 +82,32 @@ class StatusChip extends StatelessWidget {
         color: _color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 7, height: 7, decoration: BoxDecoration(color: _color, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
-        Text(context.tr(statusLabels[status] ?? status),
-            style: TextStyle(color: text, fontSize: 12, fontWeight: FontWeight.w700)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: _color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            context.tr(statusLabels[status] ?? status),
+            style: TextStyle(
+              color: text,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 extension on Color {
-  Color get shade700Safe => HSLColor.fromColor(this).withLightness(0.32).toColor();
+  Color get shade700Safe =>
+      HSLColor.fromColor(this).withLightness(0.32).toColor();
 }
 
 Widget textField(
@@ -104,7 +126,10 @@ Widget textField(
       keyboardType: keyboard,
       maxLines: obscure ? 1 : maxLines,
       validator: validator,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
     ),
   );
 }
@@ -113,8 +138,8 @@ String? requiredRule(String? v) =>
     (v == null || v.trim().isEmpty) ? trGlobal('Champ obligatoire') : null;
 String? emailRule(String? v) =>
     (v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()))
-        ? trGlobal('Adresse e-mail invalide')
-        : null;
+    ? trGlobal('Adresse e-mail invalide')
+    : null;
 String? passwordRule(String? v) =>
     (v == null || v.length < 8) ? trGlobal('Au moins 8 caractères') : null;
 
@@ -135,7 +160,8 @@ class ReloadableList extends StatefulWidget {
   });
 
   final Future<List<dynamic>> Function() loader;
-  final Widget Function(BuildContext context, Map<String, dynamic> item) itemBuilder;
+  final Widget Function(BuildContext context, Map<String, dynamic> item)
+  itemBuilder;
   final String emptyText;
   final bool divided;
   final EdgeInsets padding;
@@ -166,11 +192,17 @@ class _ReloadableListState extends State<ReloadableList> {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(errText(snap.error!), textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                FilledButton(onPressed: _reload, child: Text(context.tr('Réessayer'))),
-              ]),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(errText(snap.error!), textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _reload,
+                    child: Text(context.tr('Réessayer')),
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -178,21 +210,37 @@ class _ReloadableListState extends State<ReloadableList> {
         return RefreshIndicator(
           onRefresh: _reload,
           child: items.isEmpty
-              ? ListView(children: [
-                  Padding(
-                    padding: const EdgeInsets.all(48),
-                    child: Column(children: [
-                      Icon(Icons.inbox_outlined, size: 44, color: Colors.grey.shade400),
-                      const SizedBox(height: 12),
-                      Text(context.tr(widget.emptyText), style: TextStyle(color: Colors.grey.shade600)),
-                    ]),
-                  ),
-                ])
+              ? ListView(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(48),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.inbox_outlined,
+                            size: 44,
+                            color: Colors.grey.shade400,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            context.tr(widget.emptyText),
+                            style: TextStyle(color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
               : ListView.separated(
                   padding: widget.padding,
                   itemCount: items.length,
-                  separatorBuilder: (_, _) => widget.divided ? const Divider(height: 1) : const SizedBox.shrink(),
-                  itemBuilder: (c, i) => widget.itemBuilder(c, Map<String, dynamic>.from(items[i] as Map)),
+                  separatorBuilder: (_, _) => widget.divided
+                      ? const Divider(height: 1)
+                      : const SizedBox.shrink(),
+                  itemBuilder: (c, i) => widget.itemBuilder(
+                    c,
+                    Map<String, dynamic>.from(items[i] as Map),
+                  ),
                 ),
         );
       },

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../l10n.dart';
@@ -20,9 +20,9 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
   void _reload() => setState(() => _future = api.get('/consultations/${widget.consultationId}'));
 
   BoxDecoration get _cardDeco => BoxDecoration(
-        color: Colors.white,
+        color: brandSurface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: kLine),
+        border: Border.all(color: brandLine),
       );
 
   Widget _block(IconData icon, String title, String body) => Container(
@@ -34,7 +34,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
           Row(children: [
             Icon(icon, size: 20, color: kTeal),
             const SizedBox(width: 10),
-            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
+            Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: brandText)),
           ]),
           const SizedBox(height: 10),
           Text(body, style: TextStyle(fontSize: 15, height: 1.45, color: Colors.grey.shade800)),
@@ -55,18 +55,18 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(color: kMint.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.medication_rounded, size: 21, color: kInk),
+            child: Icon(Icons.medication_rounded, size: 21, color: brandText),
           ),
           const SizedBox(width: 12),
           Text(context.tr('Du {date}', {'date': fmtDate(r['prescription_date'] as String?)}),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kInk)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: brandText)),
         ]),
         if (instructions.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(instructions, style: TextStyle(fontSize: 14, height: 1.4, color: Colors.grey.shade700)),
         ],
         const SizedBox(height: 12),
-        const Divider(height: 1, color: kLine),
+        Divider(height: 1, color: brandLine),
         for (final raw in items)
           Builder(builder: (context) {
             final it = Map<String, dynamic>.from(raw as Map);
@@ -86,7 +86,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${it['medication_name']}',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: brandText)),
                     if (details.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
@@ -104,12 +104,12 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kPaper,
+      backgroundColor: brandPaper,
       appBar: AppBar(
-        backgroundColor: kPaper,
+        backgroundColor: brandPaper,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        foregroundColor: kInk,
+        foregroundColor: brandText,
         title: Text(context.tr('Consultation'),
             style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
@@ -205,3 +205,5 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
     );
   }
 }
+
+

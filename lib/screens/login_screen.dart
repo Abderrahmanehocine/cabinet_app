@@ -1,7 +1,9 @@
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../brand.dart';
 import '../l10n.dart';
 import '../state.dart';
 import '../ui.dart';
@@ -11,8 +13,6 @@ import 'register_screen.dart';
 const _ink = Color(0xFF0A3F40); // deep teal, header
 const _teal = Color(0xFF0F766E); // primary action
 const _mint = Color(0xFF8FE3C8); // heartbeat line
-const _paper = Color(0xFFF3F7F6); // sheet background
-const _line = Color(0xFFD5E2DF); // borders
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -79,10 +79,10 @@ class _LoginScreenState extends State<LoginScreen>
       prefixIcon: Icon(icon, size: 21, color: _teal),
       suffixIcon: suffix,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: brandSurface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      border: border(_line),
-      enabledBorder: border(_line),
+      border: border(brandLine),
+      enabledBorder: border(brandLine),
       focusedBorder: border(_teal, 1.8),
       errorBorder: border(Colors.red.shade400),
       focusedErrorBorder: border(Colors.red.shade400, 1.8),
@@ -124,13 +124,7 @@ class _LoginScreenState extends State<LoginScreen>
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
-            child: Row(
-              children: [
-                
-                
-               
-              ],
-            ),
+            child: Row(children: []),
           ),
           // Heartbeat line, full width
           SizedBox(
@@ -178,8 +172,8 @@ class _LoginScreenState extends State<LoginScreen>
   Widget _sheet(ThemeData theme) {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: _paper,
+      decoration: BoxDecoration(
+        color: brandSurface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
       ),
       child: SafeArea(
@@ -220,7 +214,9 @@ class _LoginScreenState extends State<LoginScreen>
                         context.tr('Mot de passe'),
                         Icons.lock_outline_rounded,
                         suffix: IconButton(
-                          tooltip: context.tr(_hidePassword ? 'Afficher' : 'Masquer'),
+                          tooltip: context.tr(
+                            _hidePassword ? 'Afficher' : 'Masquer',
+                          ),
                           icon: Icon(
                             _hidePassword
                                 ? Icons.visibility_outlined
@@ -262,7 +258,10 @@ class _LoginScreenState extends State<LoginScreen>
                                 children: [
                                   Text(context.tr('Se connecter')),
                                   const SizedBox(width: 8),
-                                  const Icon(Icons.arrow_forward_rounded, size: 20),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 20,
+                                  ),
                                 ],
                               ),
                       ),
@@ -270,7 +269,7 @@ class _LoginScreenState extends State<LoginScreen>
                     const SizedBox(height: 24),
                     Row(
                       children: [
-                        const Expanded(child: Divider(color: _line)),
+                        Expanded(child: Divider(color: brandLine)),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
@@ -280,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                           ),
                         ),
-                        const Expanded(child: Divider(color: _line)),
+                        Expanded(child: Divider(color: brandLine)),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -289,8 +288,8 @@ class _LoginScreenState extends State<LoginScreen>
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: _ink,
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: _line),
+                          backgroundColor: brandSurface,
+                          side: BorderSide(color: brandLine),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -311,7 +310,6 @@ class _LoginScreenState extends State<LoginScreen>
                         label: Text(context.tr('Créer un compte patient')),
                       ),
                     ),
-                    
                   ],
                 ),
               ),

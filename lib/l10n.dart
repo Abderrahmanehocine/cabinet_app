@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _supportedLocales = [
-  Locale('en'),
-  Locale('fr'),
-  Locale('ar'),
-];
+const _supportedLocales = [Locale('en'), Locale('fr'), Locale('ar')];
 
 class LocaleController extends ChangeNotifier {
   Locale? _locale;
@@ -14,14 +10,19 @@ class LocaleController extends ChangeNotifier {
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString(_localeKey);
-    if (code != null && _supportedLocales.any((locale) => locale.languageCode == code)) {
+    if (code != null &&
+        _supportedLocales.any((locale) => locale.languageCode == code)) {
       _locale = Locale(code);
       notifyListeners();
     }
   }
 
   Future<void> setLocale(Locale locale) async {
-    if (!_supportedLocales.any((supported) => supported.languageCode == locale.languageCode)) return;
+    if (!_supportedLocales.any(
+      (supported) => supported.languageCode == locale.languageCode,
+    )) {
+      return;
+    }
     _locale = locale;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_localeKey, locale.languageCode);
@@ -34,7 +35,8 @@ class LocaleController extends ChangeNotifier {
 final localeController = LocaleController();
 
 String trGlobal(String key, [Map<String, String>? params]) =>
-    AppLocalizations(localeController.locale ?? const Locale('fr')).t(key, params);
+    AppLocalizations(localeController.locale ?? const Locale('fr'))
+        .t(key, params);
 
 class AppLocalizations {
   const AppLocalizations(this.locale);
@@ -56,7 +58,8 @@ class AppLocalizations {
     'en': {
       'Cabinet Médical': 'Medical Office',
       'Choisir la langue': 'Choose language',
-      'Sélectionnez votre langue pour continuer.': 'Select your language to continue.',
+      'Sélectionnez votre langue pour continuer.':
+          'Select your language to continue.',
       'Langue': 'Language',
       'Français': 'French',
       'English': 'English',
@@ -64,6 +67,18 @@ class AppLocalizations {
       'Accueil': 'Home',
       'Rendez-vous': 'Appointments',
       'Profil': 'Profile',
+      'Mon profil': 'My profile',
+      'Paramètres': 'Settings',
+      'Mode sombre': 'Dark mode',
+      'Changer le mot de passe': 'Change password',
+      'Votre compte': 'Your account',
+      'Personnalisez votre expérience': 'Personalize your experience',
+      'Sélectionnez une langue': 'Select a language',
+      'Activer le thème sombre': 'Enable dark theme',
+      'Mettre à jour votre mot de passe': 'Update your password',
+      'Fermer': 'Close',
+      'Gérez votre compte, votre langue et votre sécurité.':
+          'Manage your account, language and security.',
       'Patients': 'Patients',
       'Médecins': 'Doctors',
       'Dossiers': 'Records',
@@ -79,7 +94,8 @@ class AppLocalizations {
       'Masquer': 'Hide',
       'Retour': 'Back',
       'Créez votre\ncompte patient.': 'Create your\npatient account.',
-      'Quelques informations suffisent pour prendre rendez-vous.': 'A few details are enough to book an appointment.',
+      'Quelques informations suffisent pour prendre rendez-vous.':
+          'A few details are enough to book an appointment.',
       'Identité': 'Identity',
       'Nom complet': 'Full name',
       'Téléphone (facultatif)': 'Phone (optional)',
@@ -120,8 +136,10 @@ class AppLocalizations {
       'Sélectionnez le médecin{patient}.': 'Select the doctor{patient}.',
       ' et le patient': ' and the patient',
       'Choisissez la date et les heures.': 'Choose the date and time.',
-      'L\'heure de fin doit être après l\'heure de début.': 'End time must be after start time.',
-      'Rendez-vous enregistré (en attente de confirmation).': 'Appointment saved (awaiting confirmation).',
+      'L\'heure de fin doit être après l\'heure de début.':
+          'End time must be after start time.',
+      'Rendez-vous enregistré (en attente de confirmation).':
+          'Appointment saved (awaiting confirmation).',
       'Choisir': 'Choose',
       'Nouveau rendez-vous': 'New appointment',
       'Participants': 'Participants',
@@ -140,7 +158,8 @@ class AppLocalizations {
       'Observations': 'Observations',
       'Symptômes et observations': 'Symptoms and observations',
       'Diagnostic': 'Diagnosis',
-      'Aucune consultation dans votre historique.': 'No consultation in your history.',
+      'Aucune consultation dans votre historique.':
+          'No consultation in your history.',
       'Aucune consultation enregistrée.': 'No consultation recorded.',
       'Consultation': 'Consultation',
       'Prescription': 'Prescription',
@@ -178,8 +197,7 @@ class AppLocalizations {
       'Modifier': 'Edit',
       'Désactiver': 'Disable',
       'Désactiver ce compte ?': 'Disable this account?',
-      'Le patient ne pourra plus se connecter. Ses données médicales sont conservées.':
-          'The patient will no longer be able to sign in. Medical data is preserved.',
+      'Le patient ne pourra plus se connecter. Ses données médicales sont conservées.': 'The patient will no longer be able to sign in. Medical data is preserved.',
       'Annuler': 'Cancel',
       'Historique des consultations': 'Consultation history',
       'Aucune consultation.': 'No consultations.',
@@ -197,10 +215,13 @@ class AppLocalizations {
       'Enregistrer les modifications': 'Save changes',
       'Créer le médecin': 'Create doctor',
       'Nouveau profil': 'New profile',
-      'Mettez à jour les informations du médecin.': 'Update the doctor information.',
-      'Renseignez les informations du nouveau médecin.': 'Enter the new doctor information.',
+      'Mettez à jour les informations du médecin.':
+          'Update the doctor information.',
+      'Renseignez les informations du nouveau médecin.':
+          'Enter the new doctor information.',
       'Nos médecins': 'Our doctors',
-      'Choisissez un médecin pour prendre rendez-vous.': 'Choose a doctor to book an appointment.',
+      'Choisissez un médecin pour prendre rendez-vous.':
+          'Choose a doctor to book an appointment.',
       'L\'équipe médicale du cabinet.': 'The medical team of the office.',
       'Aucun médecin.': 'No doctors.',
       'Retrouvez-le dans « Rendez-vous ».': 'Find it in “Appointments”.',
@@ -229,13 +250,15 @@ class AppLocalizations {
       'octobre': 'October',
       'novembre': 'November',
       'décembre': 'December',
-      'Le serveur ne répond pas. Réessayez.': 'The server is not responding. Try again.',
-      'Impossible de joindre le serveur. Vérifiez la connexion et l\'adresse de l\'API.':
-          'Unable to reach the server. Check your connection and the API address.',
-      'Session expirée. Veuillez vous reconnecter.': 'Session expired. Please sign in again.',
+      'Le serveur ne répond pas. Réessayez.':
+          'The server is not responding. Try again.',
+      'Impossible de joindre le serveur. Vérifiez la connexion et l\'adresse de l\'API.': 'Unable to reach the server. Check your connection and the API address.',
+      'Session expirée. Veuillez vous reconnecter.':
+          'Session expired. Please sign in again.',
       'Accès non autorisé.': 'Access denied.',
       'Élément introuvable.': 'Item not found.',
-      'Trop de tentatives. Patientez un instant.': 'Too many attempts. Please wait a moment.',
+      'Trop de tentatives. Patientez un instant.':
+          'Too many attempts. Please wait a moment.',
       'Erreur du serveur ({status}).': 'Server error ({status}).',
     },
     'ar': {
@@ -249,6 +272,18 @@ class AppLocalizations {
       'Accueil': 'الرئيسية',
       'Rendez-vous': 'المواعيد',
       'Profil': 'الملف الشخصي',
+      'Mon profil': 'ملفي الشخصي',
+      'Paramètres': 'الإعدادات',
+      'Mode sombre': 'الوضع الداكن',
+      'Changer le mot de passe': 'تغيير كلمة المرور',
+      'Votre compte': 'حسابك',
+      'Personnalisez votre expérience': 'خصص تجربتك',
+      'Sélectionnez une langue': 'اختر لغة',
+      'Activer le thème sombre': 'تفعيل المظهر الداكن',
+      'Mettre à jour votre mot de passe': 'تحديث كلمة المرور',
+      'Fermer': 'إغلاق',
+      'Gérez votre compte, votre langue et votre sécurité.':
+          'إدارة حسابك ولغتك وأمانك.',
       'Patients': 'المرضى',
       'Médecins': 'الأطباء',
       'Dossiers': 'الملفات',
@@ -264,7 +299,8 @@ class AppLocalizations {
       'Masquer': 'إخفاء',
       'Retour': 'رجوع',
       'Créez votre\ncompte patient.': 'أنشئ حسابك\nكحساب مريض.',
-      'Quelques informations suffisent pour prendre rendez-vous.': 'بعض المعلومات تكفي لحجز موعد.',
+      'Quelques informations suffisent pour prendre rendez-vous.':
+          'بعض المعلومات تكفي لحجز موعد.',
       'Identité': 'الهوية',
       'Nom complet': 'الاسم الكامل',
       'Téléphone (facultatif)': 'الهاتف (اختياري)',
@@ -305,8 +341,10 @@ class AppLocalizations {
       'Sélectionnez le médecin{patient}.': 'اختر الطبيب{patient}.',
       ' et le patient': ' والمريض',
       'Choisissez la date et les heures.': 'اختر التاريخ والوقت.',
-      'L\'heure de fin doit être après l\'heure de début.': 'يجب أن يكون وقت الانتهاء بعد وقت البدء.',
-      'Rendez-vous enregistré (en attente de confirmation).': 'تم حفظ الموعد (بانتظار التأكيد).',
+      'L\'heure de fin doit être après l\'heure de début.':
+          'يجب أن يكون وقت الانتهاء بعد وقت البدء.',
+      'Rendez-vous enregistré (en attente de confirmation).':
+          'تم حفظ الموعد (بانتظار التأكيد).',
       'Choisir': 'اختر',
       'Nouveau rendez-vous': 'موعد جديد',
       'Participants': 'المشاركون',
@@ -363,8 +401,7 @@ class AppLocalizations {
       'Modifier': 'تعديل',
       'Désactiver': 'تعطيل',
       'Désactiver ce compte ?': 'هل تريد تعطيل هذا الحساب؟',
-      'Le patient ne pourra plus se connecter. Ses données médicales sont conservées.':
-          'لن يتمكن المريض من تسجيل الدخول بعد الآن. ستبقى بياناته الطبية محفوظة.',
+      'Le patient ne pourra plus se connecter. Ses données médicales sont conservées.': 'لن يتمكن المريض من تسجيل الدخول بعد الآن. ستبقى بياناته الطبية محفوظة.',
       'Annuler': 'إلغاء',
       'Historique des consultations': 'سجل الاستشارات',
       'Aucune consultation.': 'لا توجد استشارات.',
@@ -383,9 +420,11 @@ class AppLocalizations {
       'Créer le médecin': 'إنشاء الطبيب',
       'Nouveau profil': 'ملف جديد',
       'Mettez à jour les informations du médecin.': 'حدّث معلومات الطبيب.',
-      'Renseignez les informations du nouveau médecin.': 'أدخل معلومات الطبيب الجديد.',
+      'Renseignez les informations du nouveau médecin.':
+          'أدخل معلومات الطبيب الجديد.',
       'Nos médecins': 'أطباؤنا',
-      'Choisissez un médecin pour prendre rendez-vous.': 'اختر طبيباً لحجز موعد.',
+      'Choisissez un médecin pour prendre rendez-vous.':
+          'اختر طبيباً لحجز موعد.',
       'L\'équipe médicale du cabinet.': 'الفريق الطبي للعيادة.',
       'Aucun médecin.': 'لا يوجد أطباء.',
       'Retrouvez-le dans « Rendez-vous ».': 'ستجدها في «المواعيد».',
@@ -414,13 +453,16 @@ class AppLocalizations {
       'octobre': 'أكتوبر',
       'novembre': 'نوفمبر',
       'décembre': 'ديسمبر',
-      'Le serveur ne répond pas. Réessayez.': 'الخادم لا يستجيب. حاول مرة أخرى.',
+      'Le serveur ne répond pas. Réessayez.':
+          'الخادم لا يستجيب. حاول مرة أخرى.',
       'Impossible de joindre le serveur. Vérifiez la connexion et l\'adresse de l\'API.':
           'تعذر الاتصال بالخادم. تحقق من اتصالك وعنوان API.',
-      'Session expirée. Veuillez vous reconnecter.': 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.',
+      'Session expirée. Veuillez vous reconnecter.':
+          'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.',
       'Accès non autorisé.': 'الوصول غير مصرح به.',
       'Élément introuvable.': 'العنصر غير موجود.',
-      'Trop de tentatives. Patientez un instant.': 'محاولات كثيرة. يرجى الانتظار لحظة.',
+      'Trop de tentatives. Patientez un instant.':
+          'محاولات كثيرة. يرجى الانتظار لحظة.',
       'Erreur du serveur ({status}).': 'خطأ في الخادم ({status}).',
     },
   };
@@ -430,11 +472,13 @@ class AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const AppLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) =>
-      _supportedLocales.any((supported) => supported.languageCode == locale.languageCode);
+  bool isSupported(Locale locale) => _supportedLocales.any(
+    (supported) => supported.languageCode == locale.languageCode,
+  );
 
   @override
-  Future<AppLocalizations> load(Locale locale) async => AppLocalizations(locale);
+  Future<AppLocalizations> load(Locale locale) async =>
+      AppLocalizations(locale);
 
   @override
   bool shouldReload(AppLocalizationsDelegate old) => false;
@@ -450,8 +494,9 @@ class LanguageSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F7F6),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 760;
@@ -464,7 +509,9 @@ class LanguageSelectionScreen extends StatelessWidget {
                 )
               : SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
                     child: Column(
                       children: [
                         _LanguageBrandPanel(isWide: isWide),
@@ -479,12 +526,18 @@ class LanguageSelectionScreen extends StatelessWidget {
               Positioned(
                 top: -90,
                 right: -70,
-                child: _DecorativeCircle(size: 250, color: const Color(0xFF8FE3C8).withValues(alpha: 0.22)),
+                child: _DecorativeCircle(
+                  size: 250,
+                  color: const Color(0xFF8FE3C8).withValues(alpha: 0.22),
+                ),
               ),
               Positioned(
                 bottom: -140,
                 left: -110,
-                child: _DecorativeCircle(size: 310, color: const Color(0xFF0F766E).withValues(alpha: 0.08)),
+                child: _DecorativeCircle(
+                  size: 310,
+                  color: const Color(0xFF0F766E).withValues(alpha: 0.08),
+                ),
               ),
               content,
             ],
@@ -503,7 +556,12 @@ class _LanguageBrandPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       constraints: isWide ? null : const BoxConstraints(minHeight: 270),
-      padding: EdgeInsets.fromLTRB(isWide ? 64 : 28, isWide ? 56 : 38, isWide ? 64 : 28, isWide ? 56 : 36),
+      padding: EdgeInsets.fromLTRB(
+        isWide ? 64 : 28,
+        isWide ? 56 : 38,
+        isWide ? 64 : 28,
+        isWide ? 56 : 36,
+      ),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -518,7 +576,9 @@ class _LanguageBrandPanel extends StatelessWidget {
         bottom: false,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: isWide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          crossAxisAlignment: isWide
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             Container(
               width: 72,
@@ -528,7 +588,11 @@ class _LanguageBrandPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
               ),
-              child: const Icon(Icons.language_rounded, size: 36, color: Color(0xFF8FE3C8)),
+              child: const Icon(
+                Icons.language_rounded,
+                size: 36,
+                color: Color(0xFF8FE3C8),
+              ),
             ),
             const SizedBox(height: 26),
             const Text(
@@ -564,13 +628,20 @@ class _LanguageChoicesPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return SafeArea(
       top: !isWide,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 470),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(isWide ? 56 : 24, isWide ? 48 : 34, isWide ? 56 : 24, 36),
+            padding: EdgeInsets.fromLTRB(
+              isWide ? 56 : 24,
+              isWide ? 48 : 34,
+              isWide ? 56 : 24,
+              36,
+            ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -578,8 +649,8 @@ class _LanguageChoicesPanel extends StatelessWidget {
                 Text(
                   'Choisir la langue',
                   textAlign: isWide ? TextAlign.left : TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF0A3F40),
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
@@ -589,7 +660,10 @@ class _LanguageChoicesPanel extends StatelessWidget {
                 Text(
                   'Sélectionnez votre langue pour continuer.',
                   textAlign: isWide ? TextAlign.left : TextAlign.center,
-                  style: TextStyle(color: const Color(0xFF0A3F40).withValues(alpha: 0.62), fontSize: 15.5),
+                  style: TextStyle(
+                    color: colorScheme.onSurface.withValues(alpha: 0.62),
+                    fontSize: 15.5,
+                  ),
                 ),
                 const SizedBox(height: 30),
                 for (final option in const [
@@ -611,12 +685,16 @@ class _LanguageChoicesPanel extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.lock_outline_rounded, size: 15, color: const Color(0xFF0A3F40).withValues(alpha: 0.45)),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 15,
+                      color: colorScheme.onSurface.withValues(alpha: 0.45),
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Votre choix sera mémorisé',
                       style: TextStyle(
-                        color: const Color(0xFF0A3F40).withValues(alpha: 0.48),
+                        color: colorScheme.onSurface.withValues(alpha: 0.48),
                         fontSize: 12.5,
                       ),
                     ),
@@ -648,8 +726,10 @@ class _LanguageOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Material(
-      color: Colors.white,
+      color: colorScheme.surface,
       borderRadius: BorderRadius.circular(22),
       elevation: 0,
       child: InkWell(
@@ -659,7 +739,7 @@ class _LanguageOption extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFD5E2DF)),
+            border: Border.all(color: theme.dividerColor),
           ),
           child: Row(
             children: [
@@ -673,7 +753,12 @@ class _LanguageOption extends StatelessWidget {
                 ),
                 child: Text(
                   code,
-                  style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -683,8 +768,8 @@ class _LanguageOption extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Color(0xFF0A3F40),
+                      style: TextStyle(
+                        color: colorScheme.onSurface,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
@@ -692,7 +777,10 @@ class _LanguageOption extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: TextStyle(color: const Color(0xFF0A3F40).withValues(alpha: 0.52), fontSize: 13),
+                      style: TextStyle(
+                        color: colorScheme.onSurface.withValues(alpha: 0.52),
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -702,10 +790,14 @@ class _LanguageOption extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F7F6),
+                  color: colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(Icons.arrow_forward_rounded, size: 19, color: Color(0xFF0F766E)),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 19,
+                  color: Color(0xFF0F766E),
+                ),
               ),
             ],
           ),

@@ -56,7 +56,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kPaper,
+      backgroundColor: brandPaper,
       floatingActionButton: auth.isAdmin
           ? FloatingActionButton.extended(
               onPressed: () => _openForm(),
@@ -86,7 +86,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                       Text(
                         context.tr('Nos médecins'),
                         style: TextStyle(
-                          color: kInk,
+                          color: brandText,
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
                         ),
@@ -94,10 +94,12 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                       const SizedBox(height: 2),
                       Text(
                         auth.isPatient
-                            ? context.tr('Choisissez un médecin pour prendre rendez-vous.')
+                            ? context.tr(
+                                'Choisissez un médecin pour prendre rendez-vous.',
+                              )
                             : context.tr('L\'équipe médicale du cabinet.'),
                         style: TextStyle(
-                          color: kInk.withValues(alpha: 0.6),
+                          color: brandText.withValues(alpha: 0.6),
                           fontSize: 13.5,
                         ),
                       ),
@@ -116,9 +118,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
               itemBuilder: (context, d) => _DoctorCard(
                 doctor: d,
-                initials: _initials(
-                  '${(d['user'] as Map)['full_name']}',
-                ),
+                initials: _initials('${(d['user'] as Map)['full_name']}'),
                 onTap: () => _onTap(d),
               ),
             ),
@@ -149,7 +149,7 @@ class _DoctorCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: Colors.white,
+        color: brandSurface,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -158,7 +158,7 @@ class _DoctorCard extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: kLine),
+              border: Border.all(color: brandLine),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,7 +177,7 @@ class _DoctorCard extends StatelessWidget {
                   ),
                   child: Text(
                     initials,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: kMint,
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
@@ -193,8 +193,8 @@ class _DoctorCard extends StatelessWidget {
                         '${u['full_name']}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: kInk,
+                        style: TextStyle(
+                          color: brandText,
                           fontSize: 16.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -202,15 +202,17 @@ class _DoctorCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: kMint.withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           specialty,
-                          style: const TextStyle(
-                            color: kInk,
+                          style: TextStyle(
+                            color: brandText,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -221,14 +223,17 @@ class _DoctorCard extends StatelessWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.schedule_rounded,
-                                size: 16, color: kInk.withValues(alpha: 0.5)),
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 16,
+                              color: brandText.withValues(alpha: 0.5),
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 hours,
                                 style: TextStyle(
-                                  color: kInk.withValues(alpha: 0.65),
+                                  color: brandText.withValues(alpha: 0.65),
                                   fontSize: 13,
                                   height: 1.3,
                                 ),
@@ -244,7 +249,7 @@ class _DoctorCard extends StatelessWidget {
                 if (auth.isPatient)
                   _action(Icons.event_available_rounded, kTeal, Colors.white)
                 else if (auth.isAdmin)
-                  _action(Icons.edit_rounded, kPaper, kTeal),
+                  _action(Icons.edit_rounded, brandPaper, kTeal),
               ],
             ),
           ),
@@ -254,13 +259,13 @@ class _DoctorCard extends StatelessWidget {
   }
 
   Widget _action(IconData icon, Color bg, Color fg) => Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(14),
-          border: bg == kPaper ? Border.all(color: kLine) : null,
-        ),
-        child: Icon(icon, size: 21, color: fg),
-      );
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(14),
+      border: bg == brandPaper ? Border.all(color: brandLine) : null,
+    ),
+    child: Icon(icon, size: 21, color: fg),
+  );
 }

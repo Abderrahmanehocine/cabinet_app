@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../l10n.dart';
@@ -50,7 +50,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: kPaper,
+      color: brandPaper,
       child: FutureBuilder<dynamic>(
         future: _future,
         builder: (context, snap) {
@@ -145,7 +145,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Text(
               errText(error),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: kInk, fontWeight: FontWeight.w600),
+              style: TextStyle(color: brandText, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 18),
             FilledButton.icon(
@@ -182,7 +182,7 @@ class _SectionTitle extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           text,
-          style: const TextStyle(color: kInk, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+          style: TextStyle(color: brandText, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3),
         ),
       ]),
     );
@@ -208,9 +208,9 @@ class _StatTile extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: brandSurface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: kLine),
+        border: Border.all(color: brandLine),
         boxShadow: [
           BoxShadow(color: kInk.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
         ],
@@ -255,7 +255,7 @@ class _StatTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: kInk.withValues(alpha: 0.6),
+                  color: brandText.withValues(alpha: 0.6),
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -273,8 +273,8 @@ class _CountUp extends StatelessWidget {
   const _CountUp(this.value);
   final String value;
 
-  static const _style = TextStyle(
-    color: kInk,
+  static final _style = TextStyle(
+    color: brandText,
     fontSize: 32,
     fontWeight: FontWeight.w800,
     height: 1,
@@ -315,3 +315,5 @@ class _Reveal extends StatelessWidget {
     );
   }
 }
+
+

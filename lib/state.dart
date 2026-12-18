@@ -39,7 +39,10 @@ class AuthState extends ChangeNotifier {
   }
 
   Future<void> login(String email, String password) async {
-    final res = await api.post('/login', body: {'email': email, 'password': password});
+    final res = await api.post(
+      '/login',
+      body: {'email': email, 'password': password},
+    );
     await _store(res as Map);
   }
 
@@ -51,7 +54,9 @@ class AuthState extends ChangeNotifier {
   Future<void> logout() async {
     try {
       await api.post('/logout');
-    } catch (_) {/* on se déconnecte quand même en local */}
+    } catch (_) {
+      /* on se déconnecte quand même en local */
+    }
     await _clear();
   }
 

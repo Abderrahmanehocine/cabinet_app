@@ -18,7 +18,8 @@ class ApiException implements Exception {
 
 /// Client HTTP minimal pour l'API Laravel (jeton Bearer, erreurs en français).
 class ApiClient {
-  ApiClient(this.baseUrl, {http.Client? client}) : _client = client ?? http.Client();
+  ApiClient(this.baseUrl, {http.Client? client})
+    : _client = client ?? http.Client();
 
   final String baseUrl;
   final http.Client _client;
@@ -29,23 +30,36 @@ class ApiClient {
 
   Uri _uri(String path, [Map<String, String>? query]) {
     final uri = Uri.parse('$baseUrl/api$path');
-    return (query == null || query.isEmpty) ? uri : uri.replace(queryParameters: query);
+    return (query == null || query.isEmpty)
+        ? uri
+        : uri.replace(queryParameters: query);
   }
 
-  Future<dynamic> get(String path, {Map<String, String>? query}) => _send('GET', path, query: query);
-  Future<dynamic> post(String path, {Object? body}) => _send('POST', path, body: body ?? {});
-  Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body ?? {});
+  Future<dynamic> get(String path, {Map<String, String>? query}) =>
+      _send('GET', path, query: query);
+  Future<dynamic> post(String path, {Object? body}) =>
+      _send('POST', path, body: body ?? {});
+  Future<dynamic> put(String path, {Object? body}) =>
+      _send('PUT', path, body: body ?? {});
   Future<dynamic> delete(String path) => _send('DELETE', path);
 
   /// Récupère une liste, qu'elle soit paginée ({data: [...]}) ou non.
-  Future<List<dynamic>> getList(String path, {Map<String, String>? query}) async {
+  Future<List<dynamic>> getList(
+    String path, {
+    Map<String, String>? query,
+  }) async {
     final res = await get(path, query: query);
     if (res is Map && res['data'] is List) return res['data'] as List<dynamic>;
     if (res is List) return res;
     return [];
   }
 
-  Future<dynamic> _send(String method, String path, {Map<String, String>? query, Object? body}) async {
+  Future<dynamic> _send(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+  }) async {
     final req = http.Request(method, _uri(path, query));
     req.headers['Accept'] = 'application/json';
     req.headers['Content-Type'] = 'application/json';
@@ -54,12 +68,17 @@ class ApiClient {
 
     http.Response res;
     try {
-      res = await http.Response.fromStream(await _client.send(req).timeout(const Duration(seconds: 20)));
+      res = await http.Response.fromStream(
+        await _client.send(req).timeout(const Duration(seconds: 20)),
+      );
     } on TimeoutException {
       throw ApiException(trGlobal('Le serveur ne répond pas. Réessayez.'));
     } catch (_) {
-      throw ApiException(trGlobal(
-          'Impossible de joindre le serveur. Vérifiez la connexion et l\'adresse de l\'API.'));
+      throw ApiException(
+        trGlobal(
+          'Impossible de joindre le serveur. Vérifiez la connexion et l\'adresse de l\'API.',
+        ),
+      );
     }
 
     dynamic data;

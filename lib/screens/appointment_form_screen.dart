@@ -71,16 +71,19 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     if (_doctorId == null || (auth.isAdmin && _patientId == null)) {
       snack(
         context,
-        context.tr(
-          'Sélectionnez le médecin{patient}.',
-          {'patient': auth.isAdmin ? context.tr(' et le patient') : ''},
-        ),
+        context.tr('Sélectionnez le médecin{patient}.', {
+          'patient': auth.isAdmin ? context.tr(' et le patient') : '',
+        }),
         error: true,
       );
       return;
     }
     if (_date == null || _start == null || _end == null) {
-      snack(context, context.tr('Choisissez la date et les heures.'), error: true);
+      snack(
+        context,
+        context.tr('Choisissez la date et les heures.'),
+        error: true,
+      );
       return;
     }
     if (_end!.hour * 60 + _end!.minute <= _start!.hour * 60 + _start!.minute) {
@@ -108,7 +111,10 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     );
     if (!mounted) return;
     if (ok) {
-      snack(context, context.tr('Rendez-vous enregistré (en attente de confirmation).'));
+      snack(
+        context,
+        context.tr('Rendez-vous enregistré (en attente de confirmation).'),
+      );
       Navigator.of(context).pop(true);
     } else {
       setState(() => _saving = false);
@@ -138,11 +144,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   }) {
     final has = value != null;
     return Material(
-      color: Colors.white,
+      color: brandSurface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: has ? kTeal : kLine, width: has ? 1.5 : 1),
+        side: BorderSide(color: has ? kTeal : brandLine, width: has ? 1.5 : 1),
       ),
       child: InkWell(
         onTap: onTap,
@@ -169,7 +175,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: has ? kInk : Colors.grey.shade500,
+                        color: has ? brandText : Colors.grey.shade500,
                       ),
                     ),
                   ],
@@ -185,12 +191,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kPaper,
+      backgroundColor: brandPaper,
       appBar: AppBar(
-        backgroundColor: kPaper,
+        backgroundColor: brandPaper,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        foregroundColor: kInk,
+        foregroundColor: brandText,
         title: Text(
           context.tr('Nouveau rendez-vous'),
           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -215,7 +221,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                           child: DropdownButtonFormField<int>(
                             initialValue: _patientId,
                             isExpanded: true,
-                            dropdownColor: Colors.white,
+                            dropdownColor: brandSurface,
                             borderRadius: BorderRadius.circular(16),
                             decoration: brandInput(
                               context.tr('Patient'),
@@ -234,7 +240,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                       DropdownButtonFormField<int>(
                         initialValue: _doctorId,
                         isExpanded: true,
-                        dropdownColor: Colors.white,
+                        dropdownColor: brandSurface,
                         borderRadius: BorderRadius.circular(16),
                         decoration: brandInput(
                           context.tr('Médecin'),
@@ -296,7 +302,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                       TextFormField(
                         controller: _reason,
                         maxLines: 3,
-                        decoration: brandInput(context.tr('Motif (facultatif)')),
+                        decoration: brandInput(
+                          context.tr('Motif (facultatif)'),
+                        ),
                       ),
                       const SizedBox(height: 28),
                       FilledButton(

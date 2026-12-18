@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../l10n.dart';
@@ -92,7 +92,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
         obscureText: obscure,
         maxLines: obscure ? 1 : maxLines,
         textInputAction: action,
-        style: const TextStyle(color: kInk, fontWeight: FontWeight.w500),
+        style: TextStyle(color: brandText, fontWeight: FontWeight.w500),
         decoration: brandInput(label, icon: icon, suffix: suffix),
       ),
     );
@@ -103,9 +103,9 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 2),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: brandSurface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: kLine),
+        border: Border.all(color: brandLine),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,8 +126,8 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                 const SizedBox(width: 10),
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: kInk,
+                  style: TextStyle(
+                    color: brandText,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -144,16 +144,16 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kPaper,
+      backgroundColor: brandPaper,
       appBar: AppBar(
-        backgroundColor: kPaper,
+        backgroundColor: brandPaper,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        foregroundColor: kInk,
+        foregroundColor: brandText,
         centerTitle: false,
         title: Text(
           context.tr(_editing ? 'Modifier le médecin' : 'Nouveau médecin'),
-          style: const TextStyle(fontWeight: FontWeight.w800, color: kInk),
+          style: TextStyle(fontWeight: FontWeight.w800, color: brandText),
         ),
       ),
       body: SafeArea(
@@ -195,7 +195,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
                               _showPassword
                                   ? Icons.visibility_off_outlined
                                   : Icons.visibility_outlined,
-                              color: kInk.withValues(alpha: 0.55),
+                              color: brandText.withValues(alpha: 0.55),
                             ),
                           ),
                         ),
@@ -266,8 +266,8 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
               color: kMint,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(Icons.medical_services_rounded,
-                size: 28, color: kInk),
+            child: Icon(Icons.medical_services_rounded,
+                size: 28, color: brandText),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -302,3 +302,5 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
     );
   }
 }
+
+

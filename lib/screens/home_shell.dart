@@ -1,4 +1,4 @@
-import 'dart:ui' show ImageFilter;
+﻿import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -118,17 +118,17 @@ class _HomeShellState extends State<HomeShell> {
     final i = _index.clamp(0, tabs.length - 1);
     return Scaffold(
       extendBody: true, // page scrolls under the glass bar
-      backgroundColor: kPaper,
+      backgroundColor: brandPaper,
       appBar: AppBar(
-        backgroundColor: kPaper,
+        backgroundColor: brandPaper,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        foregroundColor: kInk,
+        foregroundColor: brandText,
         centerTitle: false,
         titleSpacing: 20,
         title: Text(
           context.tr(tabs[i].label),
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: kInk),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: brandText),
         ),
       ),
       // Tell every tab's Scaffold that the bottom ~76px are taken by the nav bar,
@@ -176,7 +176,7 @@ class _NavItem extends StatelessWidget {
             child: Icon(
               selected ? tab.selectedIcon : tab.icon,
               size: 24,
-              color: selected ? kInk : kInk.withValues(alpha: 0.7),
+              color: selected ? brandText : brandText.withValues(alpha: 0.7),
             ),
           ),
         ),
@@ -184,3 +184,5 @@ class _NavItem extends StatelessWidget {
     );
   }
 }
+
+

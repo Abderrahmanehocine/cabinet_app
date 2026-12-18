@@ -107,12 +107,12 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kPaper,
+      backgroundColor: brandPaper,
       appBar: AppBar(
-        backgroundColor: kPaper,
+        backgroundColor: brandPaper,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        foregroundColor: kInk,
+        foregroundColor: brandText,
         title: Text(
           context.tr(_editing ? 'Modifier le patient' : 'Nouveau patient'),
           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -176,12 +176,21 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
                     padding: const EdgeInsets.only(bottom: 14),
                     child: DropdownButtonFormField<String>(
                       initialValue: _gender,
-                      dropdownColor: Colors.white,
+                      dropdownColor: brandSurface,
                       borderRadius: BorderRadius.circular(16),
-                      decoration: brandInput(context.tr('Sexe'), icon: Icons.wc_rounded),
+                      decoration: brandInput(
+                        context.tr('Sexe'),
+                        icon: Icons.wc_rounded,
+                      ),
                       items: [
-                        DropdownMenuItem(value: 'M', child: Text(context.tr('Masculin'))),
-                        DropdownMenuItem(value: 'F', child: Text(context.tr('Féminin'))),
+                        DropdownMenuItem(
+                          value: 'M',
+                          child: Text(context.tr('Masculin')),
+                        ),
+                        DropdownMenuItem(
+                          value: 'F',
+                          child: Text(context.tr('Féminin')),
+                        ),
                       ],
                       onChanged: (v) => setState(() => _gender = v),
                     ),

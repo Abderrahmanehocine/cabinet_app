@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../l10n.dart';
@@ -18,9 +18,9 @@ class ConsultationsScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Material(
-        color: Colors.white,
+        color: brandSurface,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: kLine)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: brandLine)),
         child: InkWell(
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => ConsultationDetailScreen(consultationId: c['id'] as int)),
@@ -32,7 +32,7 @@ class ConsultationsScreen extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(color: kMint.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(16)),
-                child: const Icon(Icons.assignment_rounded, color: kInk, size: 26),
+                child: Icon(Icons.assignment_rounded, color: brandText, size: 26),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -40,7 +40,7 @@ class ConsultationsScreen extends StatelessWidget {
                   Text('$who',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kInk)),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: brandText)),
                   const SizedBox(height: 3),
                   Text('${c['diagnosis']}',
                       maxLines: 2,
@@ -85,3 +85,5 @@ class ConsultationsScreen extends StatelessWidget {
     );
   }
 }
+
+

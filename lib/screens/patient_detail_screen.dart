@@ -39,7 +39,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(context.tr('Désactiver ce compte ?')),
         content: Text(
-          context.tr('Le patient ne pourra plus se connecter. Ses données médicales sont conservées.'),
+          context.tr(
+            'Le patient ne pourra plus se connecter. Ses données médicales sont conservées.',
+          ),
         ),
         actions: [
           TextButton(
@@ -79,10 +81,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
               const SizedBox(height: 2),
               Text(
                 (v == null || '$v'.isEmpty) ? '—' : '$v',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: kInk,
+                  color: brandText,
                 ),
               ),
             ],
@@ -100,12 +102,12 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         if (!didPop) Navigator.of(context).pop(_changed);
       },
       child: Scaffold(
-        backgroundColor: kPaper,
+        backgroundColor: brandPaper,
         appBar: AppBar(
-          backgroundColor: kPaper,
+          backgroundColor: brandPaper,
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
-          foregroundColor: kInk,
+          foregroundColor: brandText,
           title: Text(
             context.tr('Fiche patient'),
             style: const TextStyle(fontWeight: FontWeight.w800),
@@ -150,7 +152,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
                       decoration: BoxDecoration(
-                        color: kInk,
+                        color: brandText,
                         borderRadius: BorderRadius.circular(28),
                       ),
                       child: Column(
@@ -165,10 +167,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                             ),
                             child: Text(
                               initialsOf('${u['full_name']}'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w800,
-                                color: kInk,
+                                color: brandText,
                               ),
                             ),
                           ),
@@ -176,10 +178,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                           Text(
                             '${u['full_name']}',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: brandText,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -199,19 +201,15 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                     // ---- Details ----
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: brandSurface,
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: kLine),
+                        border: Border.all(color: brandLine),
                       ),
                       child: Column(
                         children: [
                           for (var i = 0; i < rows.length; i++) ...[
                             if (i > 0)
-                              const Divider(
-                                height: 1,
-                                color: kLine,
-                                indent: 50,
-                              ),
+                              Divider(height: 1, color: brandLine, indent: 50),
                             rows[i],
                           ],
                         ],
@@ -242,7 +240,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(54),
                           foregroundColor: Colors.red.shade600,
-                          backgroundColor: Colors.white,
+                          backgroundColor: brandSurface,
                           side: BorderSide(color: Colors.red.shade200),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -265,9 +263,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: brandSurface,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: kLine),
+                            border: Border.all(color: brandLine),
                           ),
                           child: Text(
                             context.tr('Aucune consultation.'),
@@ -282,7 +280,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: kLine),
+                              border: Border.all(color: brandLine),
                             ),
                             child: Row(
                               children: [
@@ -293,9 +291,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                                     color: kMint.withValues(alpha: 0.35),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.assignment_rounded,
-                                    color: kInk,
+                                    color: brandText,
                                     size: 22,
                                   ),
                                 ),
@@ -309,10 +307,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                                         '${c['diagnosis']}',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
-                                          color: kInk,
+                                          color: brandText,
                                         ),
                                       ),
                                       const SizedBox(height: 3),
